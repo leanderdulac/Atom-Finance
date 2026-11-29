@@ -171,6 +171,9 @@ protected.include_router(ml_router,              prefix="/api/ml",            ta
 protected.include_router(neural_sde_router,      prefix="/api/neural-sde",    tags=["Neural SDE"])
 protected.include_router(black_swan_router,      prefix="/api/black-swan",    tags=["Black Swan Detection"])
 protected.include_router(market_data_router,     prefix="/api/market-data",   tags=["Market Data"])
+from app.api.tape import router as tape_router
+
+protected.include_router(tape_router, prefix="/api/market-data", tags=["Market Data"])
 protected.include_router(ibovespa_router,        prefix="/api/ibovespa",      tags=["Ibovespa Dashboard"])
 protected.include_router(options_router,         prefix="/api/ai/options-expert", tags=["AI Options Agent"])
 protected.include_router(reports_router,         prefix="/api/reports",       tags=["Reports"])

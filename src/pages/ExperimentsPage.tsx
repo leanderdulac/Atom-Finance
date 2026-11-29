@@ -5,8 +5,31 @@ import { api, type ExperimentDetail, type ExperimentSummary } from '../services/
 import PageHeader from '../components/PageHeader';
 import EmptyState from '../components/EmptyState';
 import LoadingState from '../components/LoadingState';
+import ResearchQualityPanel from '../components/ResearchQualityPanel';
+import ResearchToday from '../components/ResearchToday';
+import type { ResearchQualityInput } from '../lib/researchQuality';
 
 const statusLabel: Record<string, string> = { running: 'Em processamento', failed: 'Falhou', completed: 'Concluído' };
+
+function qualityInput(detail: ExperimentDetail): ResearchQualityInput {
+  const report = detail.result;
+  const metrics = report ? report.results[report.config.model] : undefined;
+  const dates = detail.inputs.dates;
+  return {
+    sharpeNet: metrics?.sharpe_net ?? null,
+    netReturnPct: metrics?.net_return_pct ?? null,
+    commissionBps: report?.config.commission_bps ?? detail.inputs.commission_bps,
+    slippageBps: report?.config.slippage_bps ?? detail.inputs.slippage_bps,
+    costPaidPct: metrics?.cost_paid_pct_initial ?? null,
+    priceBasis: report?.config.price_basis ?? detail.inputs.price_basis,
+    dataSource: report?.config.data_source ?? detail.inputs.data_source,
+    cutoff: dates.length ? dates[dates.length - 1] : (report?.oos_dates?.length ? report.oos_dates[report.oos_dates.length - 1] : null),
+    model: report?.config.model ?? null,
+    futureTraining: report?.protocol?.future_training ?? null,
+    executionDelayBars: report?.protocol?.execution_delay_bars ?? null,
+    assessment: report?.assessment ?? null,
+  };
+}
 
 export default function ExperimentsPage() {
   const navigate = useNavigate();
@@ -73,6 +96,13 @@ export default function ExperimentsPage() {
       <Alert severity="info">
         Um resultado favorável ainda exige teste independente. O diário inclui falhas e repetições; escolher apenas o melhor teste pode produzir uma conclusão enganosa.
       </Alert>
+      {!busy && !listError && total > 0 && (
+        <ResearchToday
+          items={items}
+          partial={total > items.length}
+          onOpen={(itemId) => setParams({ id: itemId })}
+        />
+      )}
       {listError && <Alert severity="error">{listError}</Alert>}
       {busy ? (
         <LoadingState label="Carregando diário…" />
@@ -135,6 +165,7 @@ export default function ExperimentsPage() {
                   <Typography variant="body2">
                     Comissão: {detail.inputs.commission_bps} bps · Slippage: {detail.inputs.slippage_bps} bps · Alvo de volatilidade: {(detail.inputs.target_volatility * 100).toFixed(0)}% · Limite de drawdown: {(detail.inputs.max_drawdown * 100).toFixed(0)}%
                   </Typography>
+                  <ResearchQualityPanel input={qualityInput(detail)} />
                   {detail.status === 'running' && (
                     <Alert severity="info">
                       Processamento iniciado. Se o servidor foi interrompido, esta tentativa pode permanecer pendente. Ela não representa um resultado concluído.

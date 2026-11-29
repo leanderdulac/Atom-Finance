@@ -3,7 +3,7 @@
  * Meu plano (perfil + carteira) vive aqui. Sem menu de mesa.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Alert, Box, Button, Card, CardContent, Chip, CircularProgress, Divider,
   Stack, ToggleButton, ToggleButtonGroup, Typography,
@@ -114,6 +114,9 @@ const strategyLabel: Record<string, string> = {
 export default function ReadyOperationPage() {
   const cfg = useClientConfig();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const requested = (searchParams.get('ticker') || '').trim().toUpperCase();
+  const appliedQuery = useRef<string | null>(null);
   const universe = cfg.universe.length ? cfg.universe : FALLBACK_UNIVERSE;
   const instruments = cfg.instruments.length ? cfg.instruments : FALLBACK_INSTRUMENTS;
   const horizons = cfg.horizons.length ? cfg.horizons : FALLBACK_HORIZONS;
@@ -185,6 +188,17 @@ export default function ReadyOperationPage() {
   }
 
   useEffect(() => () => { abortRef.current?.abort(); }, []);
+
+  useEffect(() => {
+    if (!requested || appliedQuery.current === requested) return;
+    const match = universe.find((row) => row.id === requested);
+    if (!match) return;
+    appliedQuery.current = requested;
+    setSleeve(match.asset_class === 'crypto' ? 'crypto' : 'equities');
+    setTicker(match.id);
+    setTickers([match.id]);
+    setResult(null);
+  }, [requested, universe]);
 
   useEffect(() => {
     if (!visibleAssets.length) return;

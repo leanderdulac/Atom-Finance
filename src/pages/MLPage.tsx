@@ -7,6 +7,7 @@ import {
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api, type QuantExperiment } from '../services/api';
 import MarketTickerAutocomplete from '../components/MarketTickerAutocomplete';
+import ResearchQualityPanel from '../components/ResearchQualityPanel';
 
 type Dataset = { prices: number[]; dates: string[]; source: string; ticker: string };
 function demoData(): Dataset {
@@ -118,7 +119,20 @@ export default function MLPage() {
       <Button type="submit" variant="contained" disabled={busy || !data || hypothesis.trim().length < 30 || !!numericsError}>{busy ? 'Processando…' : 'Avaliar fora da amostra'}</Button>
     </Stack></CardContent></Card>
     {result && selected && <>
-      <Alert severity="warning"><strong>{result.assessment === 'insufficient_evidence' ? 'Evidência insuficiente' : 'Candidato a revisão independente'}</strong> — uso exclusivamente de pesquisa.</Alert>
+      <ResearchQualityPanel input={{
+        sharpeNet: selected.sharpe_net,
+        netReturnPct: selected.net_return_pct,
+        commissionBps: result.config.commission_bps ?? commission,
+        slippageBps: result.config.slippage_bps ?? slippage,
+        costPaidPct: selected.cost_paid_pct_initial,
+        priceBasis: result.config.price_basis ?? (adjusted ? 'adjusted' : 'unverified'),
+        dataSource: result.config.data_source ?? (data ? `${data.source}:${data.ticker}` : null),
+        cutoff: data && data.dates.length ? data.dates[data.dates.length - 1] : (result.oos_dates && result.oos_dates.length ? result.oos_dates[result.oos_dates.length - 1] : null),
+        model: result.config.model,
+        futureTraining: result.protocol?.future_training ?? null,
+        executionDelayBars: result.protocol?.execution_delay_bars ?? null,
+        assessment: result.assessment,
+      }} />
       {result.reasons.map(reason => <Typography key={reason}>• {reason}</Typography>)}
       <Card><CardContent><Typography variant="h6">3. Comparação fora da amostra — mesmos períodos e custos</Typography>
         <Box sx={{ overflowX: 'auto' }}><Table size="small"><TableHead><TableRow>

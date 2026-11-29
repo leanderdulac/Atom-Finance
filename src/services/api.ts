@@ -228,6 +228,24 @@ export interface MarketQuote {
   ticker: string; price: number; change?: number; change_pct?: number;
   volume?: number; high?: number; low?: number; provider: string; source?: string;
 }
+export interface MarketTapeItem {
+  symbol: string;
+  label: string;
+  kind: 'index' | 'equity' | 'crypto';
+  currency: 'BRL' | 'USD' | 'PTS';
+  asset_id: string | null;
+  price: number | null;
+  change_pct: number | null;
+  source: string | null;
+  as_of: string | null;
+  status: 'atual' | 'atrasado' | 'indisponivel';
+}
+export interface MarketTape {
+  as_of: string;
+  eligible_for_live_trading: boolean;
+  note: string;
+  items: MarketTapeItem[];
+}
 export interface MarketVolatility {
   symbol: string; iv_call: number; iv_put: number; iv_avg: number;
   volatility_skew: number; timestamp: string;
@@ -310,9 +328,18 @@ export interface QuantMetrics {
 }
 export interface QuantExperiment {
   run_id?: string; experiment_id: string; policy_version: string; assessment: string;
-  config: { model: string }; reasons: string[]; limitations: string[];
+  config: {
+    model: string;
+    data_source?: string;
+    price_basis?: string;
+    commission_bps?: number;
+    slippage_bps?: number;
+  };
+  reasons: string[]; limitations: string[];
   results: Record<string, QuantMetrics>;
   folds: { fold: number; train_end: string; last_train_label_end: string; test_start: string; test_end: string; test_count: number; net_return_pct: number }[];
+  protocol?: { future_training?: boolean; execution_delay_bars?: number };
+  oos_dates?: string[];
 }
 export interface ExperimentSummary { id: string; created_at: string; status: string; input_hash: string; error: string | null; hypothesis: string; data_source: string; model: string; assessment: string | null }
 export interface ExperimentDetail {
@@ -427,6 +454,7 @@ export const api = {
 
   // Market Data
   marketProviders: () => request('/market-data/providers'),
+  marketTape: () => request<MarketTape>('/market-data/tape'),
   quote: (ticker: string, provider = 'auto') => request<MarketQuote>(`/market-data/quote/${encodeURIComponent(ticker)}?provider=${encodeURIComponent(provider)}`),
   history: (ticker: string, days?: number, provider = 'auto') => request<MarketHistory>(`/market-data/history/${encodeURIComponent(ticker)}?days=${days || 252}&provider=${encodeURIComponent(provider)}`),
   profile: (ticker: string) => request(`/market-data/profile/${encodeURIComponent(ticker)}`),
