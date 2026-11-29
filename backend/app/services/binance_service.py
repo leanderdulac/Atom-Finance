@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import json
 import logging
 import os
 import time
@@ -75,6 +76,50 @@ class BinanceService:
         except Exception as e:
             logger.error("Error fetching Binance ticker %s: %s", symbol, e)
             return None
+
+    @classmethod
+    async def get_24h_tickers(cls, symbols: list[str]) -> dict[str, dict[str, float]]:
+        """Public 24h last price and percent change for a small symbol list.
+
+        Empty dict on any failure. Does not touch signed account endpoints.
+        """
+        clean = [symbol.strip().upper() for symbol in symbols if symbol and symbol.strip()]
+        if not clean:
+            return {}
+        cache_key = "binance:24h:" + ",".join(clean)
+        cached = Cache.get(cache_key)
+        if isinstance(cached, dict) and cached:
+            return cached
+        try:
+            async with httpx.AsyncClient() as client:
+                response = await client.get(
+                    f"{cls.BASE_URL}/api/v3/ticker/24hr",
+                    params={"symbols": json.dumps(clean, separators=(",", ":"))},
+                    timeout=8,
+                )
+                response.raise_for_status()
+                data = response.json()
+            if not isinstance(data, list):
+                return {}
+            out: dict[str, dict[str, float]] = {}
+            for row in data:
+                if not isinstance(row, dict):
+                    continue
+                symbol = str(row.get("symbol") or "").upper()
+                if not symbol:
+                    continue
+                try:
+                    price = float(row["lastPrice"])
+                    change_pct = float(row["priceChangePercent"])
+                except (KeyError, TypeError, ValueError):
+                    continue
+                out[symbol] = {"price": price, "change_pct": change_pct}
+            if out:
+                Cache.set(cache_key, out, ex=cls.CACHE_TTL)
+            return out
+        except Exception as exc:
+            logger.warning("Binance 24h tickers failed: %s", type(exc).__name__)
+            return {}
 
     @classmethod
     async def get_all_tickers(cls) -> list | None:

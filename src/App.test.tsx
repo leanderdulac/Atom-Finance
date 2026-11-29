@@ -19,6 +19,7 @@ describe('App routing', () => {
     await waitFor(() =>
       expect(screen.getAllByText(/pesquisa quantitativa/i).length).toBeGreaterThan(0)
     );
+    expect(screen.getByRole('region', { name: /cotações de mercado/i })).toBeInTheDocument();
   });
 
   it('renders the client landing when the public config lock is on', async () => {
@@ -48,6 +49,7 @@ describe('App routing', () => {
     window.history.pushState({}, '', '/login');
     render(<App />);
     await waitFor(() => expect(screen.getByRole('button', { name: /entrar/i })).toBeInTheDocument());
+    expect(screen.getByRole('region', { name: /cotações de mercado/i })).toBeInTheDocument();
   });
 
   it('redirects an unauthenticated visit to a protected route back to /login', async () => {

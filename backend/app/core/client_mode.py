@@ -17,6 +17,8 @@ CLIENT_ALLOWED_PREFIXES = (
     "/api/live",
     "/api/client",
     "/api/capm/gbm-multi",
+    # Quote strip only. The rest of /api/market-data stays on the desk.
+    "/api/market-data/tape",
 )
 
 
