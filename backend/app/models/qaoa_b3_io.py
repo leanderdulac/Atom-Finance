@@ -8,6 +8,7 @@ stays false.
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -47,6 +48,7 @@ from app.models.qaoa_b3 import (
     definitions,
     payload_hash,
     selection_from_mapping,
+    snapshot_from_payload,
 )
 
 SNAPSHOT_SCHEMA = pa.schema(
@@ -293,6 +295,40 @@ def write_holdout(
         encoding="utf-8",
     )
     return path
+
+
+def load_snapshot_json(path: Path) -> Snapshot:
+    """Read one ``YYYY-MM-DD.json`` snapshot and check its SHA-256."""
+    body = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(body, dict):
+        raise ValueError(f"{path.name} is not a snapshot document")
+    payload = body.get("payload")
+    if not isinstance(payload, dict):
+        raise ValueError(f"{path.name} has no payload")
+    if body.get("eligible_for_live_trading") is not False:
+        raise ValueError("snapshot document must keep eligible_for_live_trading false")
+    digest = payload_hash(payload)
+    if digest != body.get("snapshot_hash"):
+        raise ValueError(f"{path.name} snapshot hash does not match the payload")
+    return snapshot_from_payload(payload, digest)
+
+
+def load_snapshot_dir(directory: Path, dates: Sequence[date] | None = None) -> list[Snapshot]:
+    """Load snapshot JSON files. Parquet twins are not required for the solver."""
+    wanted = None if dates is None else {day.isoformat() for day in dates}
+    found: list[Snapshot] = []
+    for path in sorted(directory.glob("*.json")):
+        if wanted is not None and path.stem not in wanted:
+            continue
+        found.append(load_snapshot_json(path))
+    if wanted is not None:
+        have = {snap.rebalance.isoformat() for snap in found}
+        missing = sorted(wanted - have)
+        if missing:
+            raise ValueError(f"snapshot JSON missing for {', '.join(missing)}")
+    if not found:
+        raise ValueError(f"no snapshot JSON in {directory}")
+    return found
 
 
 def read_table(path: Path) -> list[dict[str, Any]]:
