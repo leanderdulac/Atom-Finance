@@ -4,7 +4,7 @@ Pesquisa. Nenhum caminho envia ordem. `eligible_for_live_trading` permanece `fal
 
 Este estudo não altera a carteira de paper A (núcleo passivo) nem a carteira B (small caps de peso igual travada no PR #67). A regra de universo é lida; o livro de paper não é reescrito.
 
-A pergunta é se um subconjunto de K nomes, peso igual `1/K`, escolhido só com dados até 2018-12-31, supera o critério fora da amostra. O QAOA no simulador clássico Aer é um dos solvers. Este repositório não o executa: publica o painel causal, confere a seleção que volta e marca todos os solvers no mesmo simulador de custos do PR #67.
+A pergunta é se um subconjunto de K nomes, peso igual `1/K`, escolhido só com dados até 2018-12-31, supera o critério fora da amostra. O QAOA entra como solver. O harness desta fase publica o painel causal, confere a seleção que volta e marca todos os solvers no mesmo simulador de custos do PR #67. A execução local no Aer e a amostra na IBM Quantum estão em `docs/QAOA-B3-IBM.md`. Nenhuma das duas manda ordem.
 
 ## Universo, travado
 
@@ -121,11 +121,12 @@ O nome canônico é o da esquerda. O da direita é o alias aceito na leitura.
 | `random_K` | `random_k` | sim. Amostra sem reposição, seeds 7 e 11, população em ordem de ticker, gerador PCG64. Não usa λ |
 | `milp_exact` | — | sim, se o HiGHS do SciPy resolver o MIP. Linearização de `x_i x_j`. Uma data sem ótimo vira caixa |
 | `sa` | `simulated_annealing` | sim. Annealing determinístico, seed 7, 400 passos, T0 0,02, resfriamento 0,995 |
-| `qaoa_aer` | — | não. Slot de validação. `p` ∈ {1, 2} |
+| `qaoa_aer` | — | não nesta grade. O runner em `scripts/run_qaoa_b3_quantum.py` executa, `p` ∈ {1, 2}, até 28 qubits |
+| `qaoa_ibm` | — | não nesta grade. O mesmo runner amostra na IBM Quantum depois de fixar os ângulos. `p` ∈ {1, 2} |
 
 `equal_weight37` é a baseline do PR #67 nesse calendário. Não é candidata a ser "a regra escolhida": é o comparador. As outras são candidatas. `equal_weight_k` é baseline da mesa, fora da grade λ.
 
-Se o arquivo de seleções já traz um solver, o harness usa essas linhas e não gera outra grade para o mesmo solver. Solver ausente, exceto `qaoa_aer`, é preenchido pela implementação clássica. Cada especificação tem de cobrir todas as datas de rebalanceamento, com uma linha por data. Data sem nome (lista vazia) é caixa. Data faltando rejeita o arquivo.
+Se o arquivo de seleções já traz um solver, o harness usa essas linhas e não gera outra grade para o mesmo solver. Solver ausente, exceto `qaoa_aer` e `qaoa_ibm`, é preenchido pela implementação clássica. Cada especificação tem de cobrir todas as datas de rebalanceamento, com uma linha por data. Data sem nome (lista vazia) é caixa. Data faltando rejeita o arquivo.
 
 ## Como devolver as seleções
 
@@ -136,8 +137,8 @@ Um parquet (ou um JSON com uma lista) em `/workspace/qaoa-b3/outputs/selections.
 | `rebalance_date` | sim | uma das datas do painel |
 | `solver` | sim | nome canônico ou alias |
 | `K` | sim para subconjunto | 15–20. Em `equal_weight37`, o N daquele dia, ou nulo |
-| `lambda` | sim para `milp_exact`, `sa`, `qaoa_aer` | 0,5, 1, 2 ou 5. Nulo nos outros |
-| `p` | sim para `qaoa_aer` | 1 ou 2. Nulo nos outros |
+| `lambda` | sim para `milp_exact`, `sa`, `qaoa_aer`, `qaoa_ibm` | 0,5, 1, 2 ou 5. Nulo nos outros |
+| `p` | sim para `qaoa_aer` e `qaoa_ibm` | 1 ou 2. Nulo nos outros |
 | `tickers` | sim | lista de strings, ou texto separado por vírgula. Subconjunto do universo daquela data. A ordem não importa |
 | `n_trials_total` | não | informativo. O DSR não usa este número |
 | `seed` | não | inteiro ≥ 0. Distingue dois `random_K` do mesmo K |
@@ -170,9 +171,9 @@ O relatório também traz, para cada caminho e para a regra escolhida: CAGR brut
 - Baselines clássicas determinísticas: `equal_weight37`, `equal_weight_k`, `random_K`, `milp_exact`, `sa`.
 - Testes sem rede: causalidade, embargo, ticker fora do universo, walk-forward que ignora o fora da amostra, N com os trials anteriores, e o universo inteiro reproduzindo o `simulate_book` do PR #67.
 
-## O que espera o Quantum Lighting
+## Execução quântica
 
-Seleções `qaoa_aer` com `p` em {1, 2}, na grade K × λ, cobrindo cada `t_r`, no parquet de saída. Se `milp_exact`, `sa` ou `random_K` também forem devolvidos, o harness usa essas linhas no lugar da grade gerada aqui.
+`scripts/run_qaoa_b3_quantum.py` resolve um par (K, λ) em datas escolhidas. `qaoa_aer` amostra no Aer. `qaoa_ibm` transpila para o backend (Heron, por exemplo `ibm_fez` ou `ibm_kingston`), estima os segundos de QPU e só então chama o SamplerV2, se a estimativa couber no orçamento. O comando, as variáveis de ambiente e a fórmula da estimativa estão em `docs/QAOA-B3-IBM.md`. A grade completa desta fase continua clássica: o runner não varre K × λ sozinho.
 
 ## Veredito parcial
 

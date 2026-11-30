@@ -51,9 +51,12 @@ _REPO = Path(__file__).resolve().parents[2]
 _NEW_SOURCES = (
     _REPO / "backend" / "app" / "models" / "qaoa_b3.py",
     _REPO / "backend" / "app" / "models" / "qaoa_b3_io.py",
+    _REPO / "backend" / "app" / "models" / "qaoa_b3_quantum.py",
     _REPO / "scripts" / "export_qaoa_b3_snapshots.py",
     _REPO / "scripts" / "validate_qaoa_b3_selections.py",
+    _REPO / "scripts" / "run_qaoa_b3_quantum.py",
     _REPO / "docs" / "QAOA-B3-PHASE1.md",
+    _REPO / "docs" / "QAOA-B3-IBM.md",
 )
 
 

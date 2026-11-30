@@ -6,9 +6,10 @@ data through 2018-12-31. Hyperparameters of a subset rule are chosen on that
 same window. Nothing here sends an order. ``eligible_for_live_trading`` stays
 false.
 
-QAOA on a classical statevector simulator is a solver slot. This module does
-not run it. It publishes the causal snapshot a solver reads, checks the
+QAOA on a local Aer statevector and on IBM Quantum hardware is implemented in
+``qaoa_b3_quantum``. This module publishes the causal snapshot, checks the
 selection that comes back, and scores every solver on one purged walk-forward.
+It does not submit a quantum job and it does not send an order.
 """
 
 from __future__ import annotations
@@ -122,11 +123,13 @@ SOLVER_ALIASES = {
     "sa": "sa",
     "simulated_annealing": "sa",
     "qaoa_aer": "qaoa_aer",
+    "qaoa_ibm": "qaoa_ibm",
 }
 CANONICAL_SOLVERS = frozenset(SOLVER_ALIASES.values())
 GENERATED_SOLVERS = ("equal_weight37", "equal_weight_k", "random_K", "milp_exact", "sa")
-OPTIMIZERS = frozenset({"milp_exact", "sa", "qaoa_aer"})
-SUBSET_SOLVERS = frozenset({"equal_weight_k", "random_K", "milp_exact", "sa", "qaoa_aer"})
+QUANTUM_SOLVERS = frozenset({"qaoa_aer", "qaoa_ibm"})
+OPTIMIZERS = frozenset({"milp_exact", "sa", "qaoa_aer", "qaoa_ibm"})
+SUBSET_SOLVERS = frozenset({"equal_weight_k", "random_K", "milp_exact", "sa", "qaoa_aer", "qaoa_ibm"})
 
 _REPO = Path(__file__).resolve().parents[3]
 EQUAL_WEIGHT_REPORT = _REPO / "docs" / "reports" / "equal-weight-b3.json"
@@ -726,6 +729,77 @@ def payload_hash(payload: dict[str, Any]) -> str:
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
+def snapshot_from_payload(payload: Mapping[str, Any], snapshot_hash: str) -> Snapshot:
+    """Rebuild a snapshot from the hashed JSON payload. The hash is not recomputed."""
+    if payload.get("eligible_for_live_trading") is not False:
+        raise ValueError("snapshot must keep eligible_for_live_trading false")
+    rebalance = date.fromisoformat(str(payload["rebalance_date"]))
+    estimation_end = date.fromisoformat(str(payload["estimation_end"]))
+    names: list[NameView] = []
+    raw_names = payload["names"]
+    if not isinstance(raw_names, Sequence):
+        raise ValueError("snapshot names must be a list")
+    for raw in raw_names:
+        if not isinstance(raw, Mapping):
+            raise ValueError("snapshot name must be an object")
+        returns = tuple(
+            ReturnPoint(
+                ordinal=date.fromisoformat(str(point["session_date"])).toordinal(),
+                value=float(point["r"]),
+                in_estimation=bool(point["in_estimation"]),
+                in_mu_window=bool(point["in_mu_window"]),
+            )
+            for point in raw["returns"]
+        )
+        for point in returns:
+            if point.ordinal > rebalance.toordinal():
+                raise ValueError("snapshot return is after the rebalance")
+        mu_raw = raw["mu"]
+        mcap_raw = raw["mcap"]
+        names.append(
+            NameView(
+                ticker=str(raw["ticker"]),
+                cnpj=str(raw["cnpj"]),
+                adv_brl=float(raw["adv_brl"]),
+                adv_shares=float(raw["adv_shares"]),
+                mcap=None if mcap_raw is None else float(mcap_raw),
+                close=float(raw["close"]),
+                bid=float(raw["bid"]),
+                ask=float(raw["ask"]),
+                spread_source=str(raw["spread_source"]),
+                returns=returns,
+                n_history=int(raw["n_history"]),
+                n_estimation=int(raw["n_estimation"]),
+                estimable=bool(raw["estimable"]),
+                mu=None if mu_raw is None else float(mu_raw),
+                sigma_index=int(raw["sigma_index"]),
+                costs=dict(raw["costs"]),
+            )
+        )
+    sigma_block = payload["sigma"]
+    if not isinstance(sigma_block, Mapping):
+        raise ValueError("snapshot sigma must be an object")
+    matrix = tuple(tuple(float(value) for value in row) for row in sigma_block["matrix"])
+    tickers = tuple(str(item) for item in sigma_block["tickers"])
+    alpha = sigma_block["alpha"]
+    r_bar = sigma_block["r_bar"]
+    breadth = sum(1 for name in names if name.ticker)
+    return Snapshot(
+        rebalance=rebalance,
+        rebalance_ordinal=rebalance.toordinal(),
+        estimation_end=estimation_end,
+        estimation_end_ordinal=estimation_end.toordinal(),
+        names=tuple(names),
+        sigma_tickers=tickers,
+        sigma=matrix,
+        sigma_method=str(sigma_block["method"]),
+        sigma_alpha=None if alpha is None else float(alpha),
+        sigma_r_bar=None if r_bar is None else float(r_bar),
+        cash=breadth < SMALL_MIN_NAMES,
+        snapshot_hash=snapshot_hash,
+    )
+
+
 def definitions() -> dict[str, Any]:
     return {
         "return": "r_t = f_t * (P_t + d_t) / P_{t-1} - 1 on a market session where the name prints on both t and the previous market session",
@@ -945,14 +1019,12 @@ def generate_selections(
     lambdas: Sequence[float] = LAMBDA_GRID,
     random_seeds: Sequence[int] = RANDOM_SEEDS,
 ) -> list[Selection]:
-    """Classical baselines. ``qaoa_aer`` is never generated."""
+    """Classical baselines. ``qaoa_aer`` and ``qaoa_ibm`` are never generated here."""
     by_ord = {snap.rebalance_ordinal: snap for snap in snapshots}
     out: list[Selection] = []
     for solver in solvers:
-        if solver == "qaoa_aer":
-            continue
         canonical = canonical_solver(solver)
-        if canonical == "qaoa_aer":
+        if canonical in QUANTUM_SOLVERS:
             continue
         for ordinal in sorted(book):
             targets = list(book[ordinal])
@@ -1059,10 +1131,10 @@ def validate_selection(sel: Selection, universe: Sequence[str]) -> None:
         if sel.lam is not None or sel.p is not None:
             raise ValueError("equal_weight37 has no lambda and no p")
         return
-    if sel.p is not None and sel.solver != "qaoa_aer":
-        raise ValueError("p is only defined for qaoa_aer")
-    if sel.solver == "qaoa_aer" and sel.p not in (1, 2):
-        raise ValueError("qaoa_aer p must be 1 or 2")
+    if sel.p is not None and sel.solver not in QUANTUM_SOLVERS:
+        raise ValueError("p is only defined for qaoa_aer and qaoa_ibm")
+    if sel.solver in QUANTUM_SOLVERS and sel.p not in (1, 2):
+        raise ValueError(f"{sel.solver} p must be 1 or 2")
     if sel.k is None or sel.k < K_MIN or sel.k > K_MAX:
         raise ValueError(f"{sel.solver} K must be in {K_MIN}..{K_MAX}")
     if sel.tickers and len(sel.tickers) != sel.k:
@@ -1155,14 +1227,18 @@ def choose_rule(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any] | None:
     return dict(sorted(usable, key=sort_key)[0])
 
 
-def judge(returns: Sequence[float], n_trials: float) -> dict[str, Any] | None:
+def judge(
+    returns: Sequence[float],
+    n_trials: float,
+    periods_per_year: float = PERIODS_PER_YEAR,
+) -> dict[str, Any] | None:
     if len(returns) < 3 or n_trials < 2:
         return None
     judged = gate(
         costs_included=True,
         returns=list(returns),
         n_trials=float(n_trials),
-        periods_per_year=PERIODS_PER_YEAR,
+        periods_per_year=float(periods_per_year),
         n_eff=None,
     )
     min_trl = judged.min_trl
@@ -1175,7 +1251,11 @@ def judge(returns: Sequence[float], n_trials: float) -> dict[str, Any] | None:
         "min_trl_infinite": infinite,
         "n_obs_months": judged.n_obs,
         "n_trials": float(n_trials),
+        "periods_per_year": float(periods_per_year),
         "sharpe": judged.observed_sharpe,
+        "costs_included": True,
+        "approved": bool(judged.approved),
+        "eligible_for_live_trading": ELIGIBLE_FOR_LIVE_TRADING,
     }
 
 
@@ -1384,7 +1464,7 @@ def run_study(
         validate_selection(sel, snap.tickers)
     present = {sel.solver for sel in external}
     wanted = tuple(solvers) if solvers is not None else GENERATED_SOLVERS
-    fill = [solver for solver in wanted if solver not in present and solver != "qaoa_aer"]
+    fill = [solver for solver in wanted if solver not in present and canonical_solver(solver) not in QUANTUM_SOLVERS]
     generated = generate_selections(
         book,
         snapshots,
@@ -1645,7 +1725,14 @@ def contract_public() -> dict[str, Any]:
         "loose_aum_brl": AUM_LOOSE,
         "solver_aliases": SOLVER_ALIASES,
         "generated_solvers": list(GENERATED_SOLVERS),
-        "qaoa_aer": "selection slot only; this study does not run it",
+        "qaoa_aer": (
+            "local Aer statevector sample for at most 28 qubits; "
+            "the phase-1 grid does not generate it"
+        ),
+        "qaoa_ibm": (
+            "IBM Quantum SamplerV2 sample after classical angles, budget-gated; "
+            "the phase-1 grid does not generate it"
+        ),
         "random_seeds": list(RANDOM_SEEDS),
         "sa_seed": SA_SEED,
         "sa_steps": SA_STEPS,
