@@ -60,6 +60,7 @@ from app.models.qaoa_b3_quantum import (  # noqa: E402
     DEFAULT_BACKEND_NAME,
     DEFAULT_BUDGET_SECONDS,
     DEFAULT_SHOTS,
+    SUBMITTED_JOB_IDS,
     QpuBudgetExceeded,
     load_holdout_rows,
     run_pilot,
@@ -225,6 +226,7 @@ def main() -> None:
         print(payload["reason"], args.json, flush=True)
         sys.exit(2)
     report["eligible_for_live_trading"] = ELIGIBLE_FOR_LIVE_TRADING
+    report["ibm_job_ids"] = list(SUBMITTED_JOB_IDS)
     args.json.parent.mkdir(parents=True, exist_ok=True)
     args.json.write_text(json.dumps(_jsonable(report), ensure_ascii=False, indent=2), encoding="utf-8")
     selections = _selection_rows(report)

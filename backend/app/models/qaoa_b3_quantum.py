@@ -999,8 +999,15 @@ def _perturb(betas: np.ndarray, gammas: np.ndarray, rng: np.random.Generator) ->
     )
 
 
+SUBMITTED_JOB_IDS: list[str] = []
+"""IBM job ids submitted by this process, in order. Ids only; no credential."""
+
+
 def _run_sampler(sampler: Any, circuits: Sequence[QuantumCircuit], shots: int) -> list[dict[str, int]]:
     job = sampler.run(list(circuits), shots=int(shots))
+    job_id = getattr(job, "job_id", None)
+    if callable(job_id):
+        SUBMITTED_JOB_IDS.append(str(job_id()))
     result = job.result()
     return [counts_from_pub(result[index]) for index in range(len(circuits))]
 
@@ -1081,7 +1088,16 @@ def execute_ibm(
         sampler = sampler_factory(backend, options)
         counts_list = _loop(sampler)
     else:
-        from qiskit_ibm_runtime import Batch, SamplerV2, Session
+        from qiskit_ibm_runtime import Batch, Session
+
+        try:
+            # qiskit-ibm-runtime >= 0.50 points the top-level SamplerV2 at the
+            # client-side executor sampler, which rejects the server-side
+            # ``options.SamplerOptions`` built above. Keep the server-side
+            # primitive so twirling and XY4 dynamical decoupling stay server-side.
+            from qiskit_ibm_runtime.server_side import SamplerV2
+        except ImportError:  # older runtime: the top-level import is server-side
+            from qiskit_ibm_runtime import SamplerV2
 
         mode_cm: Any
         if int(max_hardware_evals) == 1:

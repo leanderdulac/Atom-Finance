@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
@@ -441,3 +442,26 @@ def test_constants_stay_paper_and_name_the_heron_backends():
     assert CHANNEL == "ibm_quantum_platform"
     assert HERON_BACKENDS == ("ibm_fez", "ibm_kingston")
     assert AER_QUBIT_LIMIT == 28
+
+
+def test_server_side_sampler_accepts_the_built_options() -> None:
+    """qiskit-ibm-runtime >= 0.50 moved the top-level SamplerV2 to the client-side
+    executor, which rejects ``options.SamplerOptions``. The hardware path uses the
+    server-side primitive; this checks the pairing without a network call."""
+    import warnings
+
+    from qiskit_ibm_runtime.fake_provider import FakeFez
+
+    from app.models.qaoa_b3_quantum import build_sampler_options
+
+    try:
+        from qiskit_ibm_runtime.server_side import SamplerV2
+    except ImportError:
+        from qiskit_ibm_runtime import SamplerV2
+    options = build_sampler_options(shots=128, rep_delay_s=0.00025, dynamical_decoupling=True, twirling=True)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        sampler = SamplerV2(mode=FakeFez(), options=options)
+    built: Any = sampler.options
+    assert built.default_shots == 128
+    assert built.twirling.enable_gates is True
