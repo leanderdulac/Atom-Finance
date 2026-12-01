@@ -26,6 +26,18 @@ Para atualizar com `scripts/deploy.sh`, passar `ATOM_ENABLE_EDGE=true` e `TARGET
 
 5. Criar contas pelo comando administrativo; não abrir registro público. Testar login, limites, privacidade, persistência e fluxo de pesquisa com dados sintéticos. Manter estratégias bloqueadas para execução real.
 
+## Gate de prontidão (go/no-go)
+
+Antes do primeiro `up`, e a cada mudança do `.env.prod`:
+
+```sh
+python3 scripts/preflight-pilot.py /opt/atom/.env.prod
+```
+
+Lê só o arquivo (sem rede, sem imprimir segredos) e sai com código 1 se houver bloqueio: modo diferente de 600, `SECRET_KEY` curta ou placeholder, banco que não seja Postgres gerenciado, domínio/origens sem HTTPS real, registro aberto, trading real ligado (`ATOM_ENABLE_LIVE_TRADING`, `HYPERLIQUID_LIVE_TRADING`, `HYPERLIQUID_TESTNET=false`) ou bind fora do loopback. Avisos (Sentry vazio, user-agent da SEC) não bloqueiam.
+
+Pendências que só o proprietário resolve (o gate não as enxerga): hostname e DNS, destino do backup e senha do restic, CIDR administrativo para o firewall, canal de alerta externo, segredos `DO_HOST`/`DO_USER`/`DO_SSH_KEY` no GitHub para o deploy automático, e o primeiro teste de restauração de backup.
+
 ## Backup cifrado externo
 
 Instalar restic no host. Copiar `ops/operations.env.example` para `/etc/atom/operations.env` (600), preencher o repositório e credenciais. Guardar a senha de criptografia em `/etc/atom/restic-password` (600) e uma cópia de recuperação fora do host, separada dos backups. Perder essa senha impede restauração. Nunca commitar esses arquivos.

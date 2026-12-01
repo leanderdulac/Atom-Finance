@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this file starts tracking from the cleanup below rather than reconstructing prior history from commits.
 
+## [Unreleased] — gate de prontidão do piloto
+
+### Added
+- `scripts/preflight-pilot.py`: valida o `.env.prod` antes da ativação (permissões, segredo, Postgres, HTTPS, registro fechado, trading real desligado, bind em loopback). Testes em `backend/tests/test_operations.py`; uso em `docs/PILOT-DEPLOYMENT.md`.
+
+### Tests
+- Hyperliquid: caminhos de bloqueio em mainnet, ordem limite, conta e falhas do SDK (cobertura da API 73% → 93%).
+
 ## [Unreleased] — round 41: empírico com janela móvel testado e morto (negativo, sem ship)
 
 ### Measured

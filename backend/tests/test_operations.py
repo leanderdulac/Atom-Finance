@@ -138,3 +138,49 @@ def test_deploy_script_builds_then_ups_without_rebuild():
     assert 'build "${build_services[@]}"' in script
     assert 'up -d --no-build' in script
     assert 'up -d --build' not in script
+
+
+preflight = module('preflight', 'preflight-pilot.py')
+
+GOOD_ENV = {
+    'SECRET_KEY': 'k' * 40,
+    'ATOM_DATABASE_URL': 'postgresql+asyncpg://u:p@db.prod.internal:25060/atom',
+    'ATOM_DOMAIN': 'atom.acme.com.br',
+    'FRONTEND_URL': 'https://atom.acme.com.br',
+    'ALLOWED_ORIGINS': 'https://atom.acme.com.br',
+}
+
+
+def test_preflight_accepts_a_correct_env():
+    blockers, _ = preflight.check(GOOD_ENV, 0o600)
+    assert blockers == []
+
+
+@pytest.mark.parametrize('override, fragment', [
+    ({'SECRET_KEY': 'short'}, 'SECRET_KEY'),
+    ({'ATOM_DATABASE_URL': 'sqlite:///x.db'}, 'ATOM_DATABASE_URL'),
+    ({'ATOM_DATABASE_URL': 'postgresql+asyncpg://u:p@localhost:5432/a'}, 'localhost'),
+    ({'ATOM_DOMAIN': 'https://atom.acme.com.br'}, 'ATOM_DOMAIN'),
+    ({'FRONTEND_URL': 'http://atom.acme.com.br'}, 'FRONTEND_URL'),
+    ({'ALLOWED_ORIGINS': 'https://atom.yourdomain.com'}, 'ALLOWED_ORIGINS'),
+    ({'ATOM_ALLOW_REGISTRATION': 'true'}, 'REGISTRATION'),
+    ({'ATOM_ENABLE_LIVE_TRADING': '1'}, 'LIVE_TRADING'),
+    ({'HYPERLIQUID_LIVE_TRADING': 'true'}, 'HYPERLIQUID_LIVE_TRADING'),
+    ({'HYPERLIQUID_TESTNET': 'false'}, 'HYPERLIQUID_TESTNET'),
+    ({'ATOM_BIND_ADDRESS': '0.0.0.0'}, 'loopback'),
+])
+def test_preflight_blocks_unsafe_values(override, fragment):
+    blockers, _ = preflight.check({**GOOD_ENV, **override}, 0o600)
+    assert any(fragment in b for b in blockers)
+
+
+def test_preflight_blocks_loose_permissions_and_never_prints_secrets(tmp_path, capsys):
+    env = tmp_path / '.env.prod'
+    env.write_text('\n'.join(f'{k}={v}' for k, v in GOOD_ENV.items()))
+    env.chmod(0o644)
+    assert preflight.main(['x', str(env)]) == 1
+    out = capsys.readouterr().out
+    assert 'mode 600' in out and GOOD_ENV['SECRET_KEY'] not in out
+    env.chmod(0o600)
+    assert preflight.main(['x', str(env)]) == 0
+    assert preflight.main(['x', str(tmp_path / 'missing')]) == 1
