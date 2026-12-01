@@ -3,6 +3,7 @@ import {
   Alert, Box, Button, Card, CardContent, Chip, CircularProgress, Grid,
   Stack, TextField, ToggleButton, ToggleButtonGroup, Typography,
 } from '@mui/material';
+import { useLocation } from 'react-router-dom';
 import { api, type MonitorDetail, type MonitorSummary } from '../services/api';
 
 const STATE_PT: Record<string, string> = {
@@ -10,6 +11,13 @@ const STATE_PT: Record<string, string> = {
   target_hit: 'Alvo tocado', expired: 'Vencida',
 };
 const pct1 = (n: number) => `${(n * 100).toFixed(1).replace('.', ',')}%`;
+
+export type MonitorPrefill = {
+  ticker: string; direction: 'long' | 'short'; entry: number; stop: number; target: number;
+  horizon_days: number; vol_annual?: number | null; size?: number;
+};
+
+const fmt = (n: number) => String(n);
 
 const num = (v: string, fallback: number) => {
   const n = Number(String(v).replace(',', '.'));
@@ -22,7 +30,13 @@ export default function MonitorPage() {
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState('');
-  const [form, setForm] = useState({
+  const prefill = (useLocation().state as { prefill?: MonitorPrefill } | null)?.prefill;
+  const [form, setForm] = useState(prefill ? {
+    ticker: prefill.ticker, direction: prefill.direction, entry: fmt(prefill.entry),
+    stop: fmt(prefill.stop), target: fmt(prefill.target), horizon_days: fmt(prefill.horizon_days),
+    vol_pct: fmt(Math.round((prefill.vol_annual ?? 0.3) * 1000) / 10), size: fmt(prefill.size || 1),
+    note: 'Vinda da operação pronta',
+  } : {
     ticker: 'PETR4', direction: 'long', entry: '38', stop: '36', target: '41',
     horizon_days: '21', vol_pct: '30', size: '20', note: '',
   });

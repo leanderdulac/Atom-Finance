@@ -495,6 +495,22 @@ export default function ReadyOperationPage() {
               <Chip label={`Confiança ${result.confidence}`} />
               <Chip label="Paper only" variant="outlined" />
               <Box sx={{ flexGrow: 1 }} />
+              {!isBasket && result.direction && result.ticker && result.entry != null
+                && result.invalidation != null && result.target != null && (
+                <Button
+                  size="small"
+                  variant="contained"
+                  onClick={() => navigate('/cliente/monitores', { state: { prefill: {
+                    ticker: result.ticker, direction: result.direction === 'bullish' ? 'long' : 'short',
+                    entry: result.entry, stop: result.invalidation, target: result.target,
+                    horizon_days: horizons.find((h) => h.id === horizon)?.holding_days ?? 21,
+                    vol_annual: result.volatility?.used ?? null,
+                    size: result.suggested_size?.quantity ?? result.quantity,
+                  } } })}
+                >
+                  Acompanhar com monitor
+                </Button>
+              )}
               <Button size="small" variant="outlined" onClick={() => navigate('/cliente/monitores')}>
                 Meus monitores
               </Button>

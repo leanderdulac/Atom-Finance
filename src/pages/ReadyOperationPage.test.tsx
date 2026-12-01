@@ -151,6 +151,7 @@ describe('ReadyOperationPage', () => {
       'href',
       'https://www.bcb.gov.br/noticia',
     );
+    expect(screen.getByRole('button', { name: /acompanhar com monitor/i })).toBeInTheDocument();
     expect(screen.getAllByText(/aguardando gatilho/i).length).toBeGreaterThan(0);
     expect(screen.queryByText(/eligible_for_live_trading/i)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /registrar como operação paper/i }));

@@ -66,6 +66,25 @@ describe('MonitorPage', () => {
     expect(await screen.findByText('Meus monitores (0)')).toBeInTheDocument();
   });
 
+  it('prefills the declaration from a ready operation', async () => {
+    monitorsList.mockResolvedValue({ monitors: [] });
+    monitorsDeclare.mockResolvedValue({ id: 'm3', state: 'watching', baseline: {} });
+    const prefill = {
+      ticker: 'ETHUSDT', direction: 'short', entry: 3500, stop: 3650, target: 3200,
+      horizon_days: 7, vol_annual: 0.65, size: 0.5,
+    };
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/cliente/monitores', state: { prefill } }]}>
+        <MonitorPage />
+      </MemoryRouter>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: /declarar e simular base/i }));
+    expect(monitorsDeclare).toHaveBeenCalledWith(expect.objectContaining({
+      ticker: 'ETHUSDT', direction: 'short', entry: 3500, stop: 3650, target: 3200,
+      horizon_days: 7, vol_annual: 0.65, size: 0.5,
+    }));
+  });
+
   it('checks the monitor and shows fresh alerts', async () => {
     monitorsList.mockResolvedValue({ monitors: [{ ...ROW, state: 'active' }] });
     monitorsGet.mockResolvedValue({

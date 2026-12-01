@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this file starts tracking from the cleanup below rather than reconstructing prior history from commits.
 
+## [Unreleased] — experiência do cliente: operação pronta → monitor
+
+### Added
+- Botão "Acompanhar com monitor" na operação pronta (ativo único): abre `/cliente/monitores` com ticker, direção, entrada, stop, alvo, horizonte, vol medida e tamanho já preenchidos, sem redigitar. A declaração continua explícita (o cliente confirma).
+
 ## [Unreleased] — gate de prontidão do piloto
 
 ### Added
