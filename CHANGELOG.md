@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this file starts tracking from the cleanup below rather than reconstructing prior history from commits.
 
+## [Unreleased] — experiência do cliente: Minha jornada
+
+### Added
+- `/cliente/jornada`: linha do tempo única do cliente, juntando o diário paper (`/paper-trades/operations`) e os monitores. Resumo (aguardando / em andamento / risco reservado), estado e alertas por item; se uma das fontes falha a outra continua visível, com aviso. Links a partir da operação pronta e dos monitores e item no menu.
+
 ## [Unreleased] — experiência do cliente: operação pronta → monitor
 
 ### Added

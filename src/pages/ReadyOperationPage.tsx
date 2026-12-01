@@ -514,6 +514,9 @@ export default function ReadyOperationPage() {
               <Button size="small" variant="outlined" onClick={() => navigate('/cliente/monitores')}>
                 Meus monitores
               </Button>
+              <Button size="small" variant="outlined" onClick={() => navigate('/cliente/jornada')}>
+                Minha jornada
+              </Button>
             </Stack>
             <Typography variant="h6" sx={{ mt: 2 }}>
               {strategyLabel[result.structure?.strategy || ''] || 'Operação'} · {result.horizon_label}

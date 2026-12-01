@@ -57,6 +57,7 @@ const QuantDoctrinePage = lazy(() => import('./pages/QuantDoctrinePage'));
 const ErrorMaximizerPage = lazy(() => import('./pages/ErrorMaximizerPage'));
 const ReadyOperationPage = lazy(() => import('./pages/ReadyOperationPage'));
 const MonitorPage = lazy(() => import('./pages/MonitorPage'));
+const JourneyPage = lazy(() => import('./pages/JourneyPage'));
 const VectorizePage = lazy(() => import('./pages/VectorizePage'));
 function RouteFallback() {
   return (
@@ -119,6 +120,7 @@ const exploratoryItems = [
 const coreItems = [
   { label: 'Operação pronta', path: '/cliente', icon: <ShowChart /> },
   { label: 'Monitores de tese', path: '/cliente/monitores', icon: <Visibility /> },
+  { label: 'Minha jornada', path: '/cliente/jornada', icon: <Timeline /> },
   { label: 'Mesa de operações', path: '/operations', icon: <Speed /> },
   { label: 'Doutrina da mesa', path: '/quant-doctrine', icon: <MenuBook /> },
   { label: 'Mesa de papers', path: '/desk', icon: <Functions /> },
@@ -302,6 +304,7 @@ function AppLayout() {
           <Route path="/cliente" element={<ProtectedRoute><ReadyOperationPage /></ProtectedRoute>} />
           <Route path="/cliente/operacao" element={<ProtectedRoute><ReadyOperationPage /></ProtectedRoute>} />
           <Route path="/cliente/monitores" element={<ProtectedRoute><MonitorPage /></ProtectedRoute>} />
+          <Route path="/cliente/jornada" element={<ProtectedRoute><JourneyPage /></ProtectedRoute>} />
           <Route path="/cliente/plano" element={<Navigate to="/cliente" replace />} />
           <Route path="/operations" element={<OperatorRoute><OperationsPage /></OperatorRoute>} />
           <Route path="/dashboard" element={<ProtectedRoute><ExperimentsPage /></ProtectedRoute>} />

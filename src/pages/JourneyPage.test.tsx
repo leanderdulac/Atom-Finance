@@ -1,0 +1,61 @@
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import JourneyPage from './JourneyPage';
+
+const paperOperations = vi.fn();
+const monitorsList = vi.fn();
+
+vi.mock('../services/api', () => ({
+  api: {
+    paperOperations: (...a: unknown[]) => paperOperations(...a),
+    monitorsList: (...a: unknown[]) => monitorsList(...a),
+  },
+}));
+
+const TRADE = {
+  id: 't1', status: 'watching', created_at: '2026-11-20T10:00:00+00:00', ticker: 'PETR4',
+  strategy: 'long_stock', direction: 'long_bias', entry: { trigger: 38.2 }, exit: { invalidation: 36, target: 41 },
+  last: { kind: 'mark', net_pnl_brl: -12.5, alerts: ['Cotação antiga'] },
+};
+const MONITOR = {
+  id: 'm1', ticker: 'ETHUSDT', direction: 'short', entry: 3500, stop: 3650, target: 3200,
+  horizon_days: 7, state: 'active', declared_at: '2026-11-25T10:00:00+00:00',
+  last_spot: 3480, last_check: null,
+};
+
+function renderPage() {
+  return render(<MemoryRouter><JourneyPage /></MemoryRouter>);
+}
+
+describe('JourneyPage', () => {
+  beforeEach(() => { paperOperations.mockReset(); monitorsList.mockReset(); });
+
+  it('merges paper trades and monitors newest first with state and alerts', async () => {
+    paperOperations.mockResolvedValue({ trades: [TRADE], aggregate: { reserved_risk_brl: 100 } });
+    monitorsList.mockResolvedValue({ monitors: [MONITOR] });
+    renderPage();
+    expect(await screen.findByText('ETHUSDT')).toBeInTheDocument();
+    const tickers = screen.getAllByText(/^(PETR4|ETHUSDT)$/).map((n) => n.textContent);
+    expect(tickers).toEqual(['ETHUSDT', 'PETR4']);
+    expect(screen.getByText('Aguardando gatilho')).toBeInTheDocument();
+    expect(screen.getByText('Ativa')).toBeInTheDocument();
+    expect(screen.getByText('Cotação antiga')).toBeInTheDocument();
+    expect(screen.getByText(/resultado marcado/i)).toBeInTheDocument();
+  });
+
+  it('still shows monitors when the paper diary fails', async () => {
+    paperOperations.mockRejectedValue(new Error('boom'));
+    monitorsList.mockResolvedValue({ monitors: [MONITOR] });
+    renderPage();
+    expect(await screen.findByText('ETHUSDT')).toBeInTheDocument();
+    expect(screen.getByText(/diário paper/i, { selector: '.MuiAlert-message' })).toBeInTheDocument();
+  });
+
+  it('guides the first operation when nothing exists', async () => {
+    paperOperations.mockResolvedValue({ trades: [], aggregate: { reserved_risk_brl: 0 } });
+    monitorsList.mockResolvedValue({ monitors: [] });
+    renderPage();
+    expect(await screen.findByText(/sua jornada começa/i)).toBeInTheDocument();
+  });
+});

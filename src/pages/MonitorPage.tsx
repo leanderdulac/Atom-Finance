@@ -3,7 +3,7 @@ import {
   Alert, Box, Button, Card, CardContent, Chip, CircularProgress, Grid,
   Stack, TextField, ToggleButton, ToggleButtonGroup, Typography,
 } from '@mui/material';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { api, type MonitorDetail, type MonitorSummary } from '../services/api';
 
 const STATE_PT: Record<string, string> = {
@@ -30,6 +30,7 @@ export default function MonitorPage() {
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState('');
+  const navigate = useNavigate();
   const prefill = (useLocation().state as { prefill?: MonitorPrefill } | null)?.prefill;
   const [form, setForm] = useState(prefill ? {
     ticker: prefill.ticker, direction: prefill.direction, entry: fmt(prefill.entry),
@@ -112,7 +113,10 @@ export default function MonitorPage() {
 
   return (
     <Box sx={{ maxWidth: 1100, mx: 'auto' }}>
-      <Typography variant="h5" gutterBottom>Monitores de tese</Typography>
+      <Stack direction="row" alignItems="center" sx={{ mb: 1 }}>
+        <Typography variant="h5" sx={{ flexGrow: 1 }}>Monitores de tese</Typography>
+        <Button size="small" variant="outlined" onClick={() => navigate('/cliente/jornada')}>Minha jornada</Button>
+      </Stack>
       <Typography color="text.secondary" sx={{ mb: 3 }}>
         Declare a operação paper (ativo, direção, entrada, stop, alvo, horizonte).
         Cada verificação lê o oráculo e avalia a tese — toques entre verificações passam despercebidos.
