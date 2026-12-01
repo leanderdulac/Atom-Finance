@@ -37,6 +37,8 @@ async def main() -> None:
     from app.services.client_arsenal import loop as client_loop
     from app.services.context_job import job_enabled as context_on
     from app.services.context_job import loop as context_loop
+    from app.services.monitor_job import job_enabled as monitor_on
+    from app.services.monitor_job import loop as monitor_loop
     from app.services.regime_job import job_enabled as regime_on
     from app.services.regime_job import loop as regime_loop
 
@@ -49,6 +51,8 @@ async def main() -> None:
         tasks.append(asyncio.create_task(client_loop(), name="client-arsenal"))
     if context_on() or os.getenv("ATOM_WORKER_CONTEXT", "1") == "1":
         tasks.append(asyncio.create_task(context_loop(), name="context-prewarm"))
+    if monitor_on() or os.getenv("ATOM_WORKER_MONITOR", "1") == "1":
+        tasks.append(asyncio.create_task(monitor_loop(), name="monitor-check"))
     if not tasks:
         logger.error("No jobs enabled — set ATOM_REGIME_JOB=1 and/or ATOM_CLIENT_JOB=1")
         sys.exit(1)

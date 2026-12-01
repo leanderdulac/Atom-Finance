@@ -91,6 +91,11 @@ async def lifespan(_app: FastAPI):
         if context_job_enabled():
             job_tasks.append(asyncio.create_task(context_job_loop(), name="context-prewarm"))
             logger.info("Context prewarm job started")
+        from app.services.monitor_job import job_enabled as monitor_job_enabled
+        from app.services.monitor_job import loop as monitor_job_loop
+        if monitor_job_enabled():
+            job_tasks.append(asyncio.create_task(monitor_job_loop(), name="monitor-check"))
+            logger.info("Monitor check job started")
         try:
             yield
         finally:

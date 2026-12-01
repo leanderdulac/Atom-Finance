@@ -47,9 +47,12 @@ level. Each `/check` reads the oracle spot and evaluates:
   touches are missed — stated on every evaluation.
 
 Tables: `operation_monitors`, `monitor_checks` (migration
-`c59e013daef9`). Owner-scoped; writes serialized per owner. The diary
-(`paper_trades`) stays the only trade-state writer — monitors never
-insert there.
+`c59e013daef9`), `monitor_notifications`, `monitor_alert_prefs`
+(migration `d4e8b2c1a901`). Owner-scoped; writes serialized per owner. The
+diary (`paper_trades`) stays the only trade-state writer — monitors never
+insert there. State transitions record in-app notifications and
+optionally dispatch SMTP e-mail / HTTPS webhooks; background checks run
+when `ATOM_MONITOR_JOB=1` (or `ATOM_WORKER_MONITOR=1` in `client_worker`).
 
 ## 4. Calibration (`POST /api/desk/calibration/coverage`)
 

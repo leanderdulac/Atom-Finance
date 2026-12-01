@@ -23,10 +23,23 @@ from app.models.monitor import TERMINAL, evaluate, validate_geometry
 from app.models.simulation import simulate_levels
 from app.services import oracle
 from app.services.market_sources import SourceError
+from app.services.monitor_alerts import (
+    deliver_transition_channels,
+    prepare_transition_notification,
+    public_notification_view,
+    smtp_configured,
+    validate_webhook_url,
+)
 
 router = APIRouter()
 
 _TICKER_RE = r"^[A-Za-z0-9.\-=]{1,25}$"
+
+
+class AlertPrefsUpdate(StrictModel):
+    email_enabled: bool = True
+    webhook_url: str = Field("", max_length=500)
+    notify_on_state_change: bool = True
 
 
 class MonitorDeclare(StrictModel):
@@ -110,6 +123,144 @@ async def list_monitors(request: Request, owner: str = Depends(get_current_user)
         for r in rows]}
 
 
+@router.get("/monitors/notifications")
+@limiter.limit("60/minute")
+async def list_notifications(
+    request: Request,
+    owner: str = Depends(get_current_user),
+    unread_only: bool = False,
+    limit: int = Query(30, ge=1, le=100),
+):
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        if unread_only:
+            rows = await conn.fetch(
+                "SELECT id, monitor_id, ticker, prev_state, new_state, kind, title, message,"
+                " spot, channels, created_at, read_at FROM monitor_notifications"
+                " WHERE owner=$1 AND read_at IS NULL ORDER BY created_at DESC LIMIT $2",
+                owner, limit,
+            )
+        else:
+            rows = await conn.fetch(
+                "SELECT id, monitor_id, ticker, prev_state, new_state, kind, title, message,"
+                " spot, channels, created_at, read_at FROM monitor_notifications"
+                " WHERE owner=$1 ORDER BY created_at DESC LIMIT $2",
+                owner, limit,
+            )
+        unread = await conn.fetchval(
+            "SELECT COUNT(*) FROM monitor_notifications WHERE owner=$1 AND read_at IS NULL",
+            owner,
+        )
+    return {
+        "notifications": [
+            {
+                **dict(r),
+                "created_at": r["created_at"].isoformat(),
+                "read_at": r["read_at"].isoformat() if r["read_at"] else None,
+            }
+            for r in rows
+        ],
+        "unread_count": int(unread or 0),
+        "smtp_configured": smtp_configured(),
+    }
+
+
+@router.post("/monitors/notifications/read-all")
+@limiter.limit("30/minute")
+async def mark_all_notifications_read(
+    request: Request,
+    owner: str = Depends(get_current_user),
+):
+    now = datetime.now(UTC)
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        await conn.execute(
+            "UPDATE monitor_notifications SET read_at=$1 WHERE owner=$2 AND read_at IS NULL",
+            now, owner,
+        )
+    return {"ok": True, "read_at": now.isoformat()}
+
+
+@router.post("/monitors/notifications/{notification_id}/read")
+@limiter.limit("60/minute")
+async def mark_notification_read(
+    request: Request,
+    notification_id: str,
+    owner: str = Depends(get_current_user),
+):
+    now = datetime.now(UTC)
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        res = await conn.execute(
+            "UPDATE monitor_notifications SET read_at=$1 WHERE id=$2 AND owner=$3 AND read_at IS NULL",
+            now, notification_id, owner,
+        )
+    if res == "UPDATE 0":
+        # Either already read or not owned / missing; check existence cleanly.
+        async with pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "SELECT id, read_at FROM monitor_notifications WHERE id=$1 AND owner=$2",
+                notification_id, owner,
+            )
+        if not row:
+            raise HTTPException(404, "Notificação não encontrada.")
+        return {"ok": True, "id": notification_id,
+                "read_at": row["read_at"].isoformat() if row["read_at"] else None}
+    return {"ok": True, "id": notification_id, "read_at": now.isoformat()}
+
+
+@router.get("/monitors/alert-prefs")
+@limiter.limit("30/minute")
+async def get_alert_prefs(request: Request, owner: str = Depends(get_current_user)):
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        pref_row = await conn.fetchrow(
+            "SELECT email_enabled, webhook_url, notify_on_state_change "
+            "FROM monitor_alert_prefs WHERE owner=$1",
+            owner,
+        )
+        user_row = await conn.fetchrow("SELECT email FROM users WHERE username=$1", owner)
+    pref = dict(pref_row) if pref_row is not None else {}
+    user_dict = dict(user_row) if user_row is not None else {}
+    return {
+        "email_enabled": bool(pref.get("email_enabled", True)),
+        "webhook_url": str(pref.get("webhook_url") or ""),
+        "notify_on_state_change": bool(pref.get("notify_on_state_change", True)),
+        "smtp_configured": smtp_configured(),
+        "account_email": str(user_dict.get("email") or ""),
+    }
+
+
+@router.put("/monitors/alert-prefs")
+@limiter.limit("20/minute")
+async def update_alert_prefs(
+    request: Request,
+    req: AlertPrefsUpdate,
+    owner: str = Depends(get_current_user),
+):
+    try:
+        clean_webhook = validate_webhook_url(req.webhook_url)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    now = datetime.now(UTC)
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        await conn.execute(
+            "INSERT INTO monitor_alert_prefs (owner, email_enabled, webhook_url, notify_on_state_change, updated_at) "
+            "VALUES ($1,$2,$3,$4,$5) "
+            "ON CONFLICT (owner) DO UPDATE SET "
+            "email_enabled=EXCLUDED.email_enabled, webhook_url=EXCLUDED.webhook_url, "
+            "notify_on_state_change=EXCLUDED.notify_on_state_change, updated_at=EXCLUDED.updated_at",
+            owner, req.email_enabled, clean_webhook, req.notify_on_state_change, now,
+        )
+    return {
+        "email_enabled": req.email_enabled,
+        "webhook_url": clean_webhook,
+        "notify_on_state_change": req.notify_on_state_change,
+        "smtp_configured": smtp_configured(),
+    }
+
+
 @router.get("/monitors/{monitor_id}")
 @limiter.limit("30/minute")
 async def get_monitor(request: Request, monitor_id: str,
@@ -178,7 +329,22 @@ async def check_monitor(request: Request, monitor_id: str,
             str(uuid4()), monitor_id, owner, now, float(quote["price"]),
             bool(quote["usable"]), quote["disagreement_bps"], result["state"],
             result["alerts"], result["metrics"])
-    return {"id": monitor_id, **result}
+        pending_notif = await prepare_transition_notification(
+            conn,
+            monitor_id=monitor_id,
+            owner=owner,
+            ticker=str(row["ticker"]),
+            result=result,
+            now=now,
+        )
+    notif_out = None
+    if pending_notif:
+        channels = await deliver_transition_channels(pool, pending_notif)
+        notif_out = public_notification_view(pending_notif, channels)
+    out = {"id": monitor_id, **result}
+    if notif_out:
+        out["notification"] = notif_out
+    return out
 
 
 def _as_dt(value: str | None):
