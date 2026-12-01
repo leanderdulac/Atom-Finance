@@ -1,13 +1,26 @@
-"""Paper-trade simulator: GBM Monte Carlo over declared entry/exit levels.
+"""Paper-trade simulator: Monte Carlo over declared entry/exit levels.
 
 Answers "what if I run THIS plan" with a distribution, never a promise:
 P&L percentiles, probability of profit, stop/target/expiry split, expected
-shortfall. The model is geometric Brownian motion with constant volatility
-— stated in every response, with the ways it breaks.
+shortfall. Shocks are Gaussian by default (GBM with constant volatility)
+or Student-t with declared degrees of freedom — stated in every response,
+with the ways it breaks.
 """
 from __future__ import annotations
 
 import numpy as np
+
+
+def _shock_block(rng, dist, df, drift, diff, n_paths, horizon_days):
+    """Daily log-return shocks: Gaussian, or unit-variance Student-t."""
+    if dist == "normal":
+        return rng.normal(drift, diff, size=(n_paths, horizon_days))
+    # Unit-variance t: Var(t_df) = df/(df-2), so vol_annual still
+    # annualizes the stdev of log returns. The -½σ² drift term stays
+    # the Gaussian convexity correction — disclosed in what_broke.
+    unit = rng.standard_t(df, size=(n_paths, horizon_days))
+    unit /= np.sqrt(df / (df - 2.0))
+    return drift + diff * unit
 
 
 def simulate_levels(
@@ -23,12 +36,17 @@ def simulate_levels(
     seed: int = 0,
     size: float = 1.0,
     cost_total: float = 0.0,
+    dist: str = "normal",
+    df: float = 5.0,
 ) -> dict:
     """Simulate a stop/target plan. First touch decides each path.
 
     Entry triggers on first touch of `entry` (immediate when S0 == entry).
     After entry, the first of stop / target / horizon expiry exits the path.
     `cost_total` is charged once per entered path (round-trip slip + fees).
+    `dist="student_t"` draws daily shocks from a Student-t with `df` degrees
+    of freedom, scaled to unit variance so `vol_annual` keeps its meaning;
+    `df` is ignored (but still echoed) under `dist="normal"`.
     """
     if S0 <= 0 or entry <= 0 or stop <= 0 or target <= 0:
         raise ValueError("S0, entry, stop and target must be positive")
@@ -48,12 +66,16 @@ def simulate_levels(
         raise ValueError("size must be positive")
     if cost_total < 0:
         raise ValueError("cost_total cannot be negative")
+    if dist not in ("normal", "student_t"):
+        raise ValueError("dist must be 'normal' or 'student_t'")
+    if dist == "student_t" and not 2.0 < df <= 100.0:
+        raise ValueError("df must be within (2, 100] for dist='student_t'")
 
     rng = np.random.default_rng(seed)
     dt = 1.0 / 252.0
     drift = (drift_annual - 0.5 * vol_annual**2) * dt
     diff = vol_annual * np.sqrt(dt)
-    shocks = rng.normal(drift, diff, size=(n_paths, horizon_days))
+    shocks = _shock_block(rng, dist, df, drift, diff, n_paths, horizon_days)
     log_paths = np.log(S0) + np.cumsum(shocks, axis=1)
     log_entry, log_stop, log_target = np.log(entry), np.log(stop), np.log(target)
 
@@ -116,18 +138,25 @@ def simulate_levels(
         "pnl_mean": round(float(pnl.mean()), 4),
         "expected_shortfall_95": round(expected_shortfall, 4),
         "median_holding_days": int(np.median(holding[entered])) if entered_n else 0,
-        "model": "gbm_constant_vol",
+        "model": "gbm_constant_vol" if dist == "normal" else "student_t_constant_vol",
         "assumptions": {
             "S0": S0, "direction": direction, "entry": entry, "stop": stop,
             "target": target, "horizon_days": horizon_days, "vol_annual": vol_annual,
             "drift_annual": drift_annual, "size": size, "cost_total": cost_total,
-            "seed": seed, "steps": "daily, 252d year",
+            "seed": seed, "steps": "daily, 252d year", "dist": dist,
+            **({"df": df} if dist == "student_t" else {}),
         },
         "eligible_for_live_trading": False,
         "what_broke": [
-            "GBM with constant vol: no jumps, no regime change, no vol smile.",
+            ("GBM with constant vol: no jumps, no regime change, no vol smile."
+             if dist == "normal"
+             else f"Student-t({df:g} df) shocks at constant vol: fatter tails, "
+                  "still no jumps, regime change, or vol smile."),
             "First-touch fills at the level: no slippage beyond cost_total, no gaps through stops.",
             "Past vol calibrates the dial; it does not predict future vol.",
             "P(profit) is a frequency over simulated paths, not a certainty about the market.",
-        ],
+        ] + ([
+            "The -½σ² drift term is the Gaussian convexity correction, kept as an "
+            "approximation under t shocks — tail means drift slightly off E[S_T]=S0."
+        ] if dist == "student_t" else []),
     }

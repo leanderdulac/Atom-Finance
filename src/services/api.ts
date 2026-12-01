@@ -96,6 +96,7 @@ export interface SimulateRequest {
   S0: number; direction: 'long' | 'short'; entry: number; stop: number; target: number;
   horizon_days: number; vol_annual: number; drift_annual?: number; n_paths?: number;
   seed?: number; size?: number; cost_total?: number;
+  dist?: 'normal' | 'student_t'; df?: number;
 }
 export interface SimulateResult {
   n_paths: number; n_entered: number; p_enter: number; p_profit: number;

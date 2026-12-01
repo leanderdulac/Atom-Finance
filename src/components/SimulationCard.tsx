@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   Alert, Box, Button, Card, CardContent, Chip, CircularProgress,
-  Slider, Stack, TextField, Typography,
+  MenuItem, Slider, Stack, TextField, Typography,
 } from '@mui/material';
 import { api, type SimulateResult } from '../services/api';
 
@@ -33,6 +33,7 @@ export default function SimulationCard(p: Props) {
     ? clampVolPct(p.measuredVol * 100)
     : null;
   const [volPct, setVolPct] = useState(measuredPct ?? 30);
+  const [dist, setDist] = useState<'normal' | 'student_t'>('normal');
   const [cost, setCost] = useState(p.costDefault != null && p.costDefault >= 0 ? String(p.costDefault) : '0');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -57,6 +58,8 @@ export default function SimulationCard(p: Props) {
         seed: 7,
         size: p.size,
         cost_total: Number.isFinite(costTotal) && costTotal >= 0 ? costTotal : 0,
+        dist,
+        ...(dist === 'student_t' ? { df: 5 } : {}),
       });
       setSim(out);
     } catch (e) {
@@ -71,7 +74,7 @@ export default function SimulationCard(p: Props) {
       <CardContent>
         <Typography variant="subtitle1" fontWeight={700}>Simulação Monte Carlo</Typography>
         <Typography variant="body2" color="text.secondary">
-          5.000 caminhos GBM sobre entrada, stop e alvo · {p.horizonLabel} · vol inicial medida
+          5.000 caminhos {dist === 'student_t' ? 't-Student (df 5)' : 'GBM'} sobre entrada, stop e alvo · {p.horizonLabel} · vol inicial medida
           no histórico{p.costMethod ? ` · custos: ${p.costMethod}` : ''}.
           Frequência em caminhos simulados — não é certeza sobre o mercado.
         </Typography>
@@ -100,6 +103,15 @@ export default function SimulationCard(p: Props) {
                 inputProps={{ inputMode: 'decimal' }}
               />
             </Box>
+            <Box sx={{ mt: 1, maxWidth: 220 }}>
+              <TextField
+                select fullWidth size="small" label="Choques diários"
+                value={dist} onChange={(e) => setDist(e.target.value as 'normal' | 'student_t')}
+              >
+                <MenuItem value="normal">Normal (GBM)</MenuItem>
+                <MenuItem value="student_t">t-Student, df 5 (caudas gordas)</MenuItem>
+              </TextField>
+            </Box>
             <Button variant="outlined" onClick={run} disabled={busy} sx={{ mt: 1 }}>
               {busy ? <CircularProgress size={18} /> : 'Simular 5.000 caminhos'}
             </Button>
@@ -126,7 +138,7 @@ export default function SimulationCard(p: Props) {
             <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
               Perda média no pior 5%: {money(sim.expected_shortfall_95, p.ccy)}
               {` · ${sim.median_holding_days} dias até a saída (mediana)`}
-              {` · GBM vol ${volPct}%, drift zero, preenchimento no toque.`}
+              {` · ${sim.model === 'student_t_constant_vol' ? `t-Student (df ${sim.assumptions.df ?? 5})` : 'GBM'} vol ${volPct}%, drift zero, preenchimento no toque.`}
             </Typography>
             <Box component="ul" sx={{ pl: 2, mb: 0, mt: 1 }}>
               {sim.what_broke.map((w) => (

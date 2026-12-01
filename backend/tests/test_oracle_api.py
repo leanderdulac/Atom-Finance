@@ -54,6 +54,21 @@ def test_simulate_rejects_bad_geometry(monkeypatch):
     assert res.status_code == 422
 
 
+def test_simulate_student_t_is_labelled(monkeypatch):
+    client = _client(client_router, monkeypatch)
+    res = client.post("/t/simulate", json=_sim_body(dist="student_t", df=4.0))
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["model"] == "student_t_constant_vol"
+    assert body["assumptions"]["dist"] == "student_t"
+    assert body["assumptions"]["df"] == 4.0
+    assert len(body["what_broke"]) == 5
+    res = client.post("/t/simulate", json=_sim_body(dist="cauchy"))
+    assert res.status_code == 422
+    res = client.post("/t/simulate", json=_sim_body(dist="student_t", df=2.0))
+    assert res.status_code == 422
+
+
 def _chain_fixture():
     from datetime import date, timedelta
 

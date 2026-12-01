@@ -416,6 +416,11 @@ class CalibrationRequest(BaseModel):
     horizon_days: int = Field(5, ge=1, le=63)
     vol_lambda: float = Field(0.94, gt=0, lt=1)
     level: float = Field(0.90, gt=0.5, lt=0.99)
+    dist: str = Field("normal", pattern=r"^(normal|student_t|empirical)$")
+    df: float = Field(5.0, gt=2, le=100)
+    n_sims: int = Field(20000, ge=1000, le=100000)
+    seed: int = 0
+    min_blocks: int = Field(10, ge=5, le=100)
 
 
 @router.post("/calibration/coverage")
@@ -426,7 +431,8 @@ async def calibration_coverage(request: Request, req: CalibrationRequest):
     try:
         return await _run(
             interval_coverage, req.prices, req.horizon_days,
-            req.vol_lambda, 60, req.level,
+            req.vol_lambda, 60, req.level, req.dist, req.df,
+            req.n_sims, req.seed, req.min_blocks,
         )
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc

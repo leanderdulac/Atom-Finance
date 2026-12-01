@@ -383,6 +383,8 @@ class SimulateRequest(StrictModel):
     seed: int = 0
     size: float = Field(1.0, gt=0)
     cost_total: float = Field(0.0, ge=0)
+    dist: str = Field("normal", pattern=r"^(normal|student_t)$")
+    df: float = Field(5.0, gt=2, le=100)
 
 
 @router.post("/simulate")

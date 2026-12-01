@@ -2,6 +2,49 @@
 
 All notable changes to this project are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this file starts tracking from the cleanup below rather than reconstructing prior history from commits.
 
+## [Unreleased] — deploy pula em vez de falhar sem droplet
+
+### Fixed
+- `ATOM Deploy` falhava em todo push (`missing server host`: secrets `DO_*` nunca configurados). O job agora é pulado enquanto `DO_HOST` estiver vazio; config parcial (host sem chave/usuário) continua falhando alto no passo ssh. Segredos documentados em `docs/PRODUCTION.md:59`.
+
+## [Unreleased] — round 40: empírico condicional a regime testado e morto (negativo, sem ship)
+
+### Measured
+- Bandas empíricas condicionadas ao estado de vol (proxy realized-vol 60d vs mediana expanding, split a priori, N=1): PIORAM ou empatam nas quatro células — ETH h21 colapsa a 77,6% contra 91,9% da empírica cheia. Split raso + estados ruidosos: o ruído de estimação come o ganho. Nada shipado.
+- Nota em `docs/reports/regime-conditional-empirical-20261122.md`, reprodução em `backend/research_regime_empirical.py` (só fixtures, determinístico). Candidato restante: janelas móveis (w252 ingênuo já falhou em sondagem).
+
+## [Unreleased] — round 39: bandas empíricas restauram a cobertura a 90%
+
+### Added
+- `dist="empirical"` em `interval_coverage` (`POST /api/desk/calibration/coverage`, com `min_blocks`): bandas por quantis dos blocos-h passados não sobrepostos (causal, sem modelo de vol); blocos iniciais pulados até `min_blocks` blocos existirem (`blocks_skipped_warmup` ecoado). Só existe na calibração — `/simulate` recebe um dial de vol, não um histórico.
+- Grade estendida com `lam90` (EWMA λ=0,90, nível 90% só) e empírico nos dois níveis. Relatório em `docs/reports/calibration-emp-20261122.md`, com teste de reprodução e trava de que as células normal/t repetem o relatório congelado de round 38.
+
+### Measured
+- Empírico a 90%: 87,5–93,1% nas quatro células (PETR4/ETH × 5/21d) — cobertura restaurada ao custo de bandas 13–23% mais largas e dos primeiros blocos de h=21 pulados. A 98%, empata ou supera o t4 nas quatro células.
+- EWMA mais rápido (λ=0,90) PIOROU a cobertura nas quatro células: o shortfall não é lentidão de escala. Restam como trabalho futuro: vol por regime e janelas móveis para o empírico.
+
+## [Unreleased] — round 38: motor t-Student no simulador + recalibração (achado negativo a 90%)
+
+### Added
+- `dist="student_t"` com `df` declarado em `simulate_levels` (`POST /api/client/simulate`): choques diários t em variância unitária, de modo que `vol_annual` mantém o sentido; `model: student_t_constant_vol`, correção de drift gaussiana divulgada no `what_broke`. Default segue `normal`.
+- Mesmo motor em `interval_coverage` (`POST /api/desk/calibration/coverage`): bandas t por quantil Monte Carlo semeado das somas de h dias (mesmo modelo diário do simulador, sem atalho fechado para a convolução), com `n_sims`/`mc_seed` ecoados.
+- Seletor de choques (Normal / t-Student df 5) no `SimulationCard`, com rótulo do motor vindo da resposta.
+- `python -m app.models.calibration --from-fixtures`: grade normal vs t(4,5,6,8) sobre o snapshot versionado (PETR4 + ETHUSDT), com teste de reprodução do JSON. Relatório em `docs/reports/calibration-t-20261118.md`.
+
+### Measured
+- A 90% nominais, os motores t empatam com o gaussiano (±1,2pp nas quatro células; bandas t4 até 4% mais estreitas): caudas diárias mais pesadas NÃO restauram a cobertura central. A 98%, t4 ganha 0–2 blocos por célula e nunca perde.
+- O motor t fica pelo que faz: ES 95 maior no simulador (8/8 seeds no plano ilustrativo). O shortfall de cobertura segue em aberto (escala/regime/quantil empírico são trabalho futuro).
+
+## [Unreleased] — Deribit keyless options feed
+
+### Added
+- `app/services/deribit_feed.py`: public chain snapshots, index price and IV surface builder (no key). B3 options verified unavailable keyless (yahoo: none) — blocked on vendor.
+
+## [Unreleased] — Hyperliquid broker link (testnet-first)
+
+### Added
+- Conector de corretagem Hyperliquid (`/api/broker/hyperliquid`): status, mercados, conta, ordem e cancelamento via SDK oficial. Testnet por padrão; mainnet exige `HYPERLIQUID_LIVE_TRADING=true` + `live=true` por ordem + teto de nocional (padrão $100). Chave de API wallet (sem poder de saque), nunca a master. Doc em `docs/HYPERLIQUID-TRADING.md`.
+
 ## [Unreleased] — round 37: staleness por modo (fresco vs atrasado)
 
 ### Fixed

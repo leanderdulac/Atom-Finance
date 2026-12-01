@@ -1,7 +1,8 @@
 """Simulator: determinism, martingale check, mirrors, costs, validation."""
+import numpy as np
 import pytest
 
-from app.models.simulation import simulate_levels
+from app.models.simulation import _shock_block, simulate_levels
 
 
 def _base(**kw):
@@ -84,3 +85,51 @@ def test_rejects_bad_geometry_and_bounds():
     with pytest.raises(ValueError, match="cost_total"):
         _base(cost_total=-1.0)
     assert isinstance(_base(horizon_days=365, n_paths=100)["pnl_p50"], float)
+
+
+def test_normal_default_is_unchanged_and_labelled():
+    out = _base()
+    assert out["model"] == "gbm_constant_vol"
+    assert out["assumptions"]["dist"] == "normal"
+    assert "df" not in out["assumptions"]
+    assert len(out["what_broke"]) == 4
+
+
+def test_student_t_is_deterministic_and_labelled():
+    kw = dict(dist="student_t", df=4.0)
+    assert _base(**kw) == _base(**kw)
+    assert _base(seed=12, **kw) != _base(seed=11, **kw)
+    out = _base(**kw)
+    assert out["model"] == "student_t_constant_vol"
+    assert out["assumptions"]["dist"] == "student_t"
+    assert out["assumptions"]["df"] == 4.0
+    assert len(out["what_broke"]) == 5
+    assert "Student-t(4 df)" in out["what_broke"][0]
+
+
+def test_student_t_shocks_match_vol_with_fatter_tails():
+    diff = 0.3 / np.sqrt(252)
+    drift = -0.5 * 0.3**2 / 252
+    normal = _shock_block(np.random.default_rng(3), "normal", 5.0, drift, diff, 20000, 21)
+    heavy = _shock_block(np.random.default_rng(3), "student_t", 4.0, drift, diff, 20000, 21)
+    # vol_annual keeps its meaning: sample stdev matches the dial.
+    assert (normal - drift).std() / diff == pytest.approx(1.0, abs=0.01)
+    assert (heavy - drift).std() / diff == pytest.approx(1.0, abs=0.01)
+    # Same scale, fatter tails: >3σ shocks several times more frequent.
+    def tail(s):
+        return float((np.abs(s - drift) > 3 * diff).mean())
+
+    assert tail(heavy) > 3 * tail(normal)
+
+
+def test_student_t_rejects_bad_dist_and_df():
+    with pytest.raises(ValueError, match="dist"):
+        _base(dist="cauchy")
+    with pytest.raises(ValueError, match="df"):
+        _base(dist="student_t", df=2.0)
+    with pytest.raises(ValueError, match="df"):
+        _base(dist="student_t", df=101.0)
+    with pytest.raises(ValueError, match="df"):
+        _base(dist="student_t", df=1.5)
+    # df is accepted-but-ignored under normal (documented, echoed nowhere).
+    assert _base(dist="normal", df=2.0)["model"] == "gbm_constant_vol"
