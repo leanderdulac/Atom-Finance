@@ -4,7 +4,7 @@ import {
   FormControlLabel, Grid, Stack, Switch, TextField, ToggleButton,
   ToggleButtonGroup, Typography,
 } from '@mui/material';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   api,
   type MonitorAlertPrefs,
@@ -55,6 +55,8 @@ export default function MonitorPage() {
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const requestedId = searchParams.get('id');
   const prefill = (useLocation().state as { prefill?: MonitorPrefill } | null)?.prefill;
   const [form, setForm] = useState(prefill ? {
     ticker: prefill.ticker, direction: prefill.direction, entry: fmt(prefill.entry),
@@ -93,6 +95,12 @@ export default function MonitorPage() {
       .then((p) => { setPrefs(p); setSmtpConfigured(p.smtp_configured); })
       .catch(() => { /* optional prefs */ });
   }, []);
+
+  useEffect(() => {
+    if (requestedId) {
+      open(requestedId);
+    }
+  }, [requestedId]);
 
   async function open(id: string) {
     setError('');
@@ -293,6 +301,7 @@ export default function MonitorPage() {
                     <Typography variant="caption" color="text.secondary">
                       {new Date(n.created_at).toLocaleString('pt-BR')}
                     </Typography>
+                    <Button size="small" onClick={() => open(n.monitor_id)}>Ver monitor</Button>
                     {!n.read_at && (
                       <Button size="small" onClick={() => markRead(n.id)}>Marcar lida</Button>
                     )}

@@ -8,6 +8,7 @@ const clientReadyOperation = vi.fn();
 const clientReadyPaper = vi.fn();
 const oracleSpot = vi.fn();
 const clientSimulate = vi.fn();
+const monitorsDeclare = vi.fn();
 
 vi.mock('../services/api', () => ({
   api: {
@@ -15,6 +16,7 @@ vi.mock('../services/api', () => ({
     clientReadyPaper: (...args: unknown[]) => clientReadyPaper(...args),
     oracleSpot: (...args: unknown[]) => oracleSpot(...args),
     clientSimulate: (...args: unknown[]) => clientSimulate(...args),
+    monitorsDeclare: (...args: unknown[]) => monitorsDeclare(...args),
   },
 }));
 
@@ -61,6 +63,7 @@ describe('ReadyOperationPage', () => {
     clientReadyPaper.mockReset();
     oracleSpot.mockReset();
     clientSimulate.mockReset();
+    monitorsDeclare.mockReset().mockResolvedValue({ id: 'm-leg', state: 'watching', baseline: {} });
     oracleSpot.mockResolvedValue({
       symbol: 'PETR4', asset_class: 'equity_br', usable: true, price: 38.1,
       method: 'median_fresh', sources: [], disagreement_bps: 0,
@@ -472,5 +475,52 @@ describe('ReadyOperationPage', () => {
     expect(screen.queryByText(/nocional da posição/)).not.toBeInTheDocument();
     expect(screen.getByText(/Sem simulação: tamanho não dimensionado/)).toBeInTheDocument();
     expect(clientSimulate).not.toHaveBeenCalled();
+  });
+
+  it('declares monitors for every ready leg of a mixed basket', async () => {
+    clientReadyOperation.mockResolvedValue({
+      status: 'ready',
+      ticker: 'MIX',
+      label: 'Carteira mista',
+      basket: [
+        {
+          ticker: 'PETR4', label: 'Petrobras (PETR4)', status: 'ready', weight: 0.5,
+          direction: 'bullish', instrument: 'spot', spot: 38, entry: 38.2, invalidation: 36, target: 42,
+          quote_currency: 'BRL', volatility: { used: 0.32 },
+          suggested_size: { quantity: 10, risk_budget_brl: 50, can_register_paper: true },
+        },
+        {
+          ticker: 'BTC', label: 'Bitcoin', status: 'ready', weight: 0.5,
+          direction: 'bearish', instrument: 'spot', spot: 65000, entry: 64800, invalidation: 68000, target: 59000,
+          quote_currency: 'USD', volatility: { used: 0.55 },
+          suggested_size: { quantity: 0.002, risk_budget_brl: 50, can_register_paper: true },
+        },
+      ],
+      structure: { strategy: 'mixed_book', legs: [] },
+      suggested_size: { quantity: 2, risk_budget_brl: 100, can_register_paper: true },
+      why: 'Carteira mista.',
+      horizon_label: 'Algumas semanas',
+      eligible_for_live_trading: false,
+    });
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(screen.getByRole('button', { name: /^misto$/i }));
+    await user.click(screen.getByRole('button', { name: /^bitcoin$/i }));
+    await user.click(screen.getByRole('button', { name: /montar operação/i }));
+
+    expect(await screen.findByRole('button', { name: /acompanhar petr4/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /acompanhar btc/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /declarar monitores da carteira \(2\)/i }));
+
+    expect(monitorsDeclare).toHaveBeenCalledTimes(2);
+    expect(monitorsDeclare).toHaveBeenNthCalledWith(1, expect.objectContaining({
+      ticker: 'PETR4', direction: 'long', entry: 38.2, stop: 36, target: 42,
+      horizon_days: 21, size: 10, vol_annual: 0.32,
+    }));
+    expect(monitorsDeclare).toHaveBeenNthCalledWith(2, expect.objectContaining({
+      ticker: 'BTC', direction: 'short', entry: 64800, stop: 68000, target: 59000,
+      horizon_days: 21, size: 0.002, vol_annual: 0.55,
+    }));
+    expect(await screen.findByText(/2 monitor\(es\) declarados para a carteira/i)).toBeInTheDocument();
   });
 });

@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import JourneyPage from './JourneyPage';
 
@@ -57,5 +58,24 @@ describe('JourneyPage', () => {
     monitorsList.mockResolvedValue({ monitors: [] });
     renderPage();
     expect(await screen.findByText(/sua jornada começa/i)).toBeInTheDocument();
+  });
+
+  it('deep-links from a monitor card to /cliente/monitores?id=...', async () => {
+    paperOperations.mockResolvedValue({ trades: [], aggregate: { reserved_risk_brl: 0 } });
+    monitorsList.mockResolvedValue({ monitors: [MONITOR] });
+    function Echo() {
+      const loc = useLocation();
+      return <div>{`${loc.pathname}${loc.search}`}</div>;
+    }
+    render(
+      <MemoryRouter initialEntries={['/cliente/jornada']}>
+        <Routes>
+          <Route path="/cliente/jornada" element={<JourneyPage />} />
+          <Route path="/cliente/monitores" element={<Echo />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Abrir monitor' }));
+    expect(await screen.findByText('/cliente/monitores?id=m1')).toBeInTheDocument();
   });
 });

@@ -172,4 +172,15 @@ describe('MonitorPage', () => {
     });
     expect(await screen.findByText(/preferências de alerta salvas/i)).toBeInTheDocument();
   });
+
+  it('opens a specific monitor when ?id= is present in the URL', async () => {
+    monitorsList.mockResolvedValue({ monitors: [ROW] });
+    render(
+      <MemoryRouter initialEntries={['/cliente/monitores?id=m1']}>
+        <MonitorPage />
+      </MemoryRouter>,
+    );
+    expect(monitorsGet).toHaveBeenCalledWith('m1');
+    expect(await screen.findByText(/P\(lucro\) 42,0%/)).toBeInTheDocument();
+  });
 });

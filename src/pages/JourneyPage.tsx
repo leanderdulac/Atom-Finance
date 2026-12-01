@@ -17,7 +17,7 @@ const brl = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', curren
 const day = (iso: string) => new Date(iso).toLocaleDateString('pt-BR');
 
 type Entry = {
-  key: string; kind: 'paper' | 'monitor'; at: string; ticker: string; up: boolean;
+  key: string; kind: 'paper' | 'monitor'; monitorId?: string; at: string; ticker: string; up: boolean;
   state: string; detail: string; alerts: string[];
 };
 
@@ -34,7 +34,7 @@ function fromMonitor(m: MonitorSummary): Entry {
   const parts = [`entrada ${m.entry}`, `stop ${m.stop}`, `alvo ${m.target}`];
   if (m.last_spot != null) parts.push(`último preço ${m.last_spot}`);
   return {
-    key: `m-${m.id}`, kind: 'monitor', at: m.declared_at, ticker: m.ticker, up: m.direction === 'long',
+    key: `m-${m.id}`, kind: 'monitor', monitorId: m.id, at: m.declared_at, ticker: m.ticker, up: m.direction === 'long',
     state: MONITOR_PT[m.state] || m.state, detail: parts.join(' · '), alerts: [],
   };
 }
@@ -125,9 +125,13 @@ export default function JourneyPage() {
                 </Stack>
                 <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{e.detail}</Typography>
                 {e.alerts.map((a) => <Alert key={a} severity="warning" sx={{ mt: 1 }}>{a}</Alert>)}
-                {e.kind === 'monitor' && (
-                  <Button size="small" sx={{ mt: 1 }} onClick={() => navigate('/cliente/monitores')}>
-                    Abrir monitores
+                {e.kind === 'monitor' && e.monitorId && (
+                  <Button
+                    size="small"
+                    sx={{ mt: 1 }}
+                    onClick={() => navigate(`/cliente/monitores?id=${encodeURIComponent(e.monitorId!)}`)}
+                  >
+                    Abrir monitor
                   </Button>
                 )}
               </CardContent>
