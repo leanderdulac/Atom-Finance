@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this file starts tracking from the cleanup below rather than reconstructing prior history from commits.
 
+## [Unreleased] — round 41: empírico com janela móvel testado e morto (negativo, sem ship)
+
+### Measured
+- Bandas empíricas com janela móvel (últimos 20 / 40 blocos-h, pré-registradas, N=2): cobertura PIOR que a empírica de histórico cheio nas quatro células (75,7–85,4% contra 87,5–93,1%); janela curta estreita as bandas mais rápido do que se adapta. Nada shipado.
+- Nota em `docs/reports/rolling-empirical-20261201.md`, reprodução em `backend/research_rolling_empirical.py` (só fixtures). Empírico de histórico cheio segue como melhor candidato.
+
 ## [Unreleased] — deploy pula em vez de falhar sem droplet
 
 ### Fixed
