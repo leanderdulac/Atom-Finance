@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from app.models.pairs_real import (
     FAMILY_ID,
     UNIVERSE,
@@ -74,7 +76,8 @@ def test_committed_real_report_matches_fixtures():
     )
     fresh = run_real_universe(fixture_dir=FIXTURES)
     assert committed["n_trials_registered"] == fresh["n_trials_registered"]
-    assert committed["gate"]["dsr"] == fresh["gate"]["dsr"]
+    # DSR is rounded to 6 decimals; BLAS/libm differences move the last digit.
+    assert committed["gate"]["dsr"] == pytest.approx(fresh["gate"]["dsr"], abs=5e-6)
     assert committed["gate"]["approved"] == fresh["gate"]["approved"]
     assert committed["eligible_for_live_trading"] is False
     for a, b in zip(committed["pairs"], fresh["pairs"], strict=True):
