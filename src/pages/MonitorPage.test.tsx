@@ -9,6 +9,11 @@ const monitorsDeclare = vi.fn();
 const monitorsGet = vi.fn();
 const monitorsCheck = vi.fn();
 const monitorsDelete = vi.fn();
+const monitorNotifications = vi.fn();
+const monitorNotificationRead = vi.fn();
+const monitorNotificationsReadAll = vi.fn();
+const monitorAlertPrefsGet = vi.fn();
+const monitorAlertPrefsPut = vi.fn();
 
 vi.mock('../services/api', () => ({
   api: {
@@ -17,6 +22,11 @@ vi.mock('../services/api', () => ({
     monitorsGet: (...a: unknown[]) => monitorsGet(...a),
     monitorsCheck: (...a: unknown[]) => monitorsCheck(...a),
     monitorsDelete: (...a: unknown[]) => monitorsDelete(...a),
+    monitorNotifications: (...a: unknown[]) => monitorNotifications(...a),
+    monitorNotificationRead: (...a: unknown[]) => monitorNotificationRead(...a),
+    monitorNotificationsReadAll: (...a: unknown[]) => monitorNotificationsReadAll(...a),
+    monitorAlertPrefsGet: (...a: unknown[]) => monitorAlertPrefsGet(...a),
+    monitorAlertPrefsPut: (...a: unknown[]) => monitorAlertPrefsPut(...a),
   },
 }));
 
@@ -39,6 +49,19 @@ describe('MonitorPage', () => {
     monitorsGet.mockReset().mockResolvedValue(DETAIL);
     monitorsCheck.mockReset();
     monitorsDelete.mockReset().mockResolvedValue({ deleted: 'm1' });
+    monitorNotifications.mockReset().mockResolvedValue({
+      notifications: [], unread_count: 0, smtp_configured: false,
+    });
+    monitorNotificationRead.mockReset().mockResolvedValue({ ok: true });
+    monitorNotificationsReadAll.mockReset().mockResolvedValue({ ok: true });
+    monitorAlertPrefsGet.mockReset().mockResolvedValue({
+      email_enabled: true, webhook_url: '', notify_on_state_change: true,
+      smtp_configured: false, account_email: 'alice@acme.test',
+    });
+    monitorAlertPrefsPut.mockReset().mockResolvedValue({
+      email_enabled: true, webhook_url: 'https://hooks.acme.test/atom',
+      notify_on_state_change: true, smtp_configured: false,
+    });
   });
 
   function renderPage() {
@@ -112,5 +135,41 @@ describe('MonitorPage', () => {
     renderPage();
     await userEvent.click(await screen.findByRole('button', { name: 'Excluir' }));
     expect(monitorsDelete).toHaveBeenCalledWith('m1');
+  });
+
+  it('displays state-transition alerts, marks read, and saves alert preferences', async () => {
+    monitorNotifications.mockResolvedValue({
+      notifications: [{
+        id: 'n1', monitor_id: 'm1', ticker: 'PETR4', prev_state: 'watching', new_state: 'active',
+        kind: 'state_changed', title: 'PETR4: Ativa',
+        message: "Monitor de PETR4 mudou de 'Aguardando entrada' para 'Ativa' no preço 38.05.",
+        spot: 38.05,
+        channels: [
+          { channel: 'in_app', status: 'delivered' },
+          { channel: 'email', status: 'skipped', reason: 'smtp_not_configured' },
+        ],
+        created_at: '2026-12-01T10:00:00+00:00', read_at: null,
+      }],
+      unread_count: 1,
+      smtp_configured: false,
+    });
+    renderPage();
+    expect(await screen.findByText('PETR4: Ativa')).toBeInTheDocument();
+    expect(screen.getByText('1 não lido(s)')).toBeInTheDocument();
+    expect(screen.getByText('E-mail: ignorado')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Marcar lida' }));
+    expect(monitorNotificationRead).toHaveBeenCalledWith('n1');
+
+    await userEvent.click(screen.getByRole('button', { name: /configurar alertas/i }));
+    const webhookInput = await screen.findByLabelText(/webhook https/i);
+    await userEvent.type(webhookInput, 'https://hooks.acme.test/atom');
+    await userEvent.click(screen.getByRole('button', { name: /salvar preferências/i }));
+    expect(monitorAlertPrefsPut).toHaveBeenCalledWith({
+      email_enabled: true,
+      webhook_url: 'https://hooks.acme.test/atom',
+      notify_on_state_change: true,
+    });
+    expect(await screen.findByText(/preferências de alerta salvas/i)).toBeInTheDocument();
   });
 });

@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this file starts tracking from the cleanup below rather than reconstructing prior history from commits.
 
+## [Unreleased] — experiência do cliente: alertas ativos dos monitores e guia inicial
+
+### Added
+- Alertas ativos de mudança de estado nos monitores (`d4e8b2c1a901_monitor_notifications.py`, `app/services/monitor_alerts.py`, `app/services/monitor_job.py`): transições gravam notificação in-app (`GET /api/client/monitors/notifications`, marcar lida / todas lidas) e disparam opcionalmente e-mail SMTP (`ATOM_SMTP_*`) ou webhook HTTPS validado (`GET/PUT /api/client/monitors/alert-prefs`). Loop periódico em background opt-in via `ATOM_MONITOR_JOB=1` ou `ATOM_WORKER_MONITOR=1`.
+- Sino de alertas não lidos no topo do app, painel de alertas recentes e preferências em `/cliente/monitores`.
+- Guia inicial não-bloqueante de 3 passos no primeiro acesso em `/cliente` (`src/components/ClientOnboarding.tsx`), persistido em `localStorage` e reabrível pelo botão "Guia inicial (3 passos)".
+
 ## [Unreleased] — experiência do cliente: Minha jornada
 
 ### Added

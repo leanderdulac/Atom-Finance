@@ -135,11 +135,38 @@ export interface MonitorDetail extends MonitorSummary {
   size: number; vol_annual: number; baseline: SimulateResult; entered_at: string | null;
   entry_px: number | null; note: string; checks: MonitorCheck[];
 }
+export interface MonitorNotificationChannel {
+  channel: string;
+  status: string;
+  reason?: string;
+}
+export interface MonitorNotification {
+  id: string;
+  monitor_id: string;
+  ticker: string;
+  prev_state: string;
+  new_state: string;
+  kind: string;
+  title: string;
+  message: string;
+  spot: number;
+  channels: MonitorNotificationChannel[];
+  created_at: string;
+  read_at: string | null;
+}
+export interface MonitorAlertPrefs {
+  email_enabled: boolean;
+  webhook_url: string;
+  notify_on_state_change: boolean;
+  smtp_configured: boolean;
+  account_email?: string;
+}
 export interface MonitorEvaluation {
   id: string; state: string; prev_state?: string; terminal?: boolean; spot?: number;
   checked_at?: string; entered_at?: string | null; entry_px?: number | null;
   exit_px?: number | null; exit_reason?: string; pnl_pct?: number | null;
   metrics?: Record<string, number | string>; alerts?: MonitorAlert[];
+  notification?: MonitorNotification;
   note?: string; eligible_for_live_trading: boolean;
 }
 
@@ -384,6 +411,16 @@ export const api = {
     `/client/monitors/${encodeURIComponent(id)}/check`, { method: 'POST', body: '{}' }),
   monitorsDelete: (id: string) => request<{ deleted: string }>(
     `/client/monitors/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  monitorNotifications: (unreadOnly = false) => request<{
+    notifications: MonitorNotification[]; unread_count: number; smtp_configured: boolean;
+  }>(`/client/monitors/notifications?unread_only=${unreadOnly ? 'true' : 'false'}`),
+  monitorNotificationRead: (id: string) => request<{ ok: boolean }>(
+    `/client/monitors/notifications/${encodeURIComponent(id)}/read`, { method: 'POST', body: '{}' }),
+  monitorNotificationsReadAll: () => request<{ ok: boolean }>(
+    '/client/monitors/notifications/read-all', { method: 'POST', body: '{}' }),
+  monitorAlertPrefsGet: () => request<MonitorAlertPrefs>('/client/monitors/alert-prefs'),
+  monitorAlertPrefsPut: (data: { email_enabled: boolean; webhook_url: string; notify_on_state_change: boolean }) =>
+    request<MonitorAlertPrefs>('/client/monitors/alert-prefs', { method: 'PUT', body: JSON.stringify(data) }),
 
   // Pricing
   blackScholes: (data: PricingRequest) => request<EnginePricingResult & { greeks: Record<string, number> }>('/pricing/black-scholes', { method: 'POST', body: JSON.stringify(data) }),

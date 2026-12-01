@@ -12,6 +12,7 @@ import { formatDatePtBr, formatPricePtBr } from '../lib/moneyPtBr';
 import { api } from '../services/api';
 import { useClientConfig, type ClientAsset } from '../contexts/ClientModeContext';
 import OracleSpotCard from '../components/OracleSpotCard';
+import ClientOnboarding from '../components/ClientOnboarding';
 import SimulationCard from '../components/SimulationCard';
 import {
   PROFILE_QUESTIONS,
@@ -273,6 +274,8 @@ export default function ReadyOperationPage() {
         Nenhuma ordem vai à corretora. O registro, se você quiser, entra no diário paper como
         «aguardando gatilho». {cfg.disclaimer}
       </Alert>
+
+      <ClientOnboarding />
 
       <Card>
         <CardContent>

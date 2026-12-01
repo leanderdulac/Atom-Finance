@@ -1,7 +1,7 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import {
-  Box, Drawer, List, ListItemButton, ListItemIcon, ListItemText,
+  Badge, Box, Drawer, List, ListItemButton, ListItemIcon, ListItemText,
   AppBar, Toolbar, Typography, IconButton, Divider, Tooltip, Chip, useMediaQuery,
   CircularProgress, Stack, Button, Menu, MenuItem,
 } from '@mui/material';
@@ -10,10 +10,12 @@ import {
   Timeline, DarkMode, LightMode, Menu as MenuIcon, Waves, Terminal, AutoGraph,
   FindInPage, Functions, TrendingUp, MonetizationOn, CallMerge, RocketLaunch, AutoFixHigh,
   CurrencyExchange, Logout, Science, Percent, MenuBook, Tune, Speed, Person, Visibility,
+  Notifications,
 } from '@mui/icons-material';
 import { ThemeProvider, useThemeMode } from './theme/ThemeProvider';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ClientModeProvider, OperatorModeProvider, useOperatorMode } from './contexts/ClientModeContext';
+import { api } from './services/api';
 import DisclaimerBanner from './components/DisclaimerBanner';
 
 // Pages — lazy-loaded so each route ships its own chunk instead of one
@@ -139,6 +141,7 @@ const coreItems = [
 ];
 function AppLayout() {
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [unreadAlerts, setUnreadAlerts] = useState(0);
   const { mode, toggle } = useThemeMode();
   const compact = useMediaQuery('(max-width:900px)');
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -147,6 +150,14 @@ function AppLayout() {
   const { showDesk } = useOperatorMode();
   const homePath = showDesk ? '/dashboard' : '/cliente';
   const navCore = coreItems;
+
+  useEffect(() => {
+    let alive = true;
+    api.monitorNotifications(true)
+      .then((res) => { if (alive) setUnreadAlerts(res.unread_count || 0); })
+      .catch(() => { /* optional badge */ });
+    return () => { alive = false; };
+  }, [location.pathname]);
 
   if (!showDesk && !location.pathname.startsWith('/cliente')) {
     return <Navigate to="/cliente" replace />;
@@ -195,6 +206,13 @@ function AppLayout() {
             />
           </Box>
           <Box sx={{ flexGrow: 1 }} />
+          <Tooltip title="Alertas dos monitores">
+            <IconButton aria-label="Alertas dos monitores" onClick={() => navigate('/cliente/monitores')} sx={{ color: 'text.primary' }}>
+              <Badge badgeContent={unreadAlerts} color="warning" max={99}>
+                <Notifications />
+              </Badge>
+            </IconButton>
+          </Tooltip>
           <Tooltip title={`Switch to ${mode === 'dark' ? 'light' : 'dark'} mode`}>
             <IconButton onClick={toggle} sx={{ color: 'text.primary' }}>
               {mode === 'dark' ? <LightMode /> : <DarkMode />}

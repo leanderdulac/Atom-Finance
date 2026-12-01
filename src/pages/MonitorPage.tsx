@@ -1,14 +1,31 @@
 import { useEffect, useState } from 'react';
 import {
-  Alert, Box, Button, Card, CardContent, Chip, CircularProgress, Grid,
-  Stack, TextField, ToggleButton, ToggleButtonGroup, Typography,
+  Alert, Box, Button, Card, CardContent, Chip, CircularProgress, Collapse,
+  FormControlLabel, Grid, Stack, Switch, TextField, ToggleButton,
+  ToggleButtonGroup, Typography,
 } from '@mui/material';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { api, type MonitorDetail, type MonitorSummary } from '../services/api';
+import {
+  api,
+  type MonitorAlertPrefs,
+  type MonitorDetail,
+  type MonitorNotification,
+  type MonitorSummary,
+} from '../services/api';
 
 const STATE_PT: Record<string, string> = {
   watching: 'Aguardando entrada', active: 'Ativa', stopped: 'Stop tocado',
   target_hit: 'Alvo tocado', expired: 'Vencida',
+};
+const CHANNEL_PT: Record<string, string> = {
+  in_app: 'No app',
+  email: 'E-mail',
+  webhook: 'Webhook',
+};
+const STATUS_PT: Record<string, string> = {
+  delivered: 'enviado',
+  skipped: 'ignorado',
+  failed: 'falhou',
 };
 const pct1 = (n: number) => `${(n * 100).toFixed(1).replace('.', ',')}%`;
 
@@ -27,6 +44,13 @@ const num = (v: string, fallback: number) => {
 export default function MonitorPage() {
   const [items, setItems] = useState<MonitorSummary[]>([]);
   const [selected, setSelected] = useState<MonitorDetail | null>(null);
+  const [notifications, setNotifications] = useState<MonitorNotification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [smtpConfigured, setSmtpConfigured] = useState(false);
+  const [prefsOpen, setPrefsOpen] = useState(false);
+  const [prefs, setPrefs] = useState<MonitorAlertPrefs | null>(null);
+  const [prefsSaving, setPrefsSaving] = useState(false);
+  const [prefsMsg, setPrefsMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState('');
@@ -50,9 +74,24 @@ export default function MonitorPage() {
     return res.monitors;
   }
 
+  async function refreshNotifications() {
+    try {
+      const res = await api.monitorNotifications();
+      setNotifications(res.notifications);
+      setUnreadCount(res.unread_count);
+      setSmtpConfigured(res.smtp_configured);
+    } catch {
+      // Notifications feed is additive; never block monitor list on failure.
+    }
+  }
+
   useEffect(() => {
     refreshList().catch((e: unknown) =>
       setError(e instanceof Error ? e.message : 'Falha ao listar monitores.'));
+    refreshNotifications();
+    api.monitorAlertPrefsGet()
+      .then((p) => { setPrefs(p); setSmtpConfigured(p.smtp_configured); })
+      .catch(() => { /* optional prefs */ });
   }, []);
 
   async function open(id: string) {
@@ -93,10 +132,49 @@ export default function MonitorPage() {
       await api.monitorsCheck(selected.id);
       await open(selected.id);
       await refreshList();
+      await refreshNotifications();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha na verificação.');
     } finally {
       setChecking(false);
+    }
+  }
+
+  async function markRead(id: string) {
+    try {
+      await api.monitorNotificationRead(id);
+      await refreshNotifications();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Falha ao marcar alerta.');
+    }
+  }
+
+  async function markAllRead() {
+    try {
+      await api.monitorNotificationsReadAll();
+      await refreshNotifications();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Falha ao marcar alertas.');
+    }
+  }
+
+  async function savePrefs() {
+    if (!prefs) return;
+    setPrefsSaving(true);
+    setPrefsMsg('');
+    setError('');
+    try {
+      const updated = await api.monitorAlertPrefsPut({
+        email_enabled: prefs.email_enabled,
+        webhook_url: prefs.webhook_url.trim(),
+        notify_on_state_change: prefs.notify_on_state_change,
+      });
+      setPrefs({ ...prefs, ...updated });
+      setPrefsMsg('Preferências de alerta salvas.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Falha ao salvar preferências.');
+    } finally {
+      setPrefsSaving(false);
     }
   }
 
@@ -113,8 +191,11 @@ export default function MonitorPage() {
 
   return (
     <Box sx={{ maxWidth: 1100, mx: 'auto' }}>
-      <Stack direction="row" alignItems="center" sx={{ mb: 1 }}>
+      <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 1 }}>
         <Typography variant="h5" sx={{ flexGrow: 1 }}>Monitores de tese</Typography>
+        <Button size="small" variant="outlined" onClick={() => setPrefsOpen((o) => !o)}>
+          {prefsOpen ? 'Fechar alertas' : 'Configurar alertas'}
+        </Button>
         <Button size="small" variant="outlined" onClick={() => navigate('/cliente/jornada')}>Minha jornada</Button>
       </Stack>
       <Typography color="text.secondary" sx={{ mb: 3 }}>
@@ -122,6 +203,107 @@ export default function MonitorPage() {
         Cada verificação lê o oráculo e avalia a tese — toques entre verificações passam despercebidos.
       </Typography>
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+
+      <Collapse in={prefsOpen}>
+        <Card variant="outlined" sx={{ mb: 3 }}>
+          <CardContent>
+            <Typography variant="subtitle1" fontWeight={700} gutterBottom>
+              Preferências de alerta (mudança de estado)
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+              Alertas no app sempre ficam registrados quando o estado muda.
+              {smtpConfigured
+                ? ` E-mail ativo${prefs?.account_email ? ` para ${prefs.account_email}` : ''}.`
+                : ' Servidor SMTP não configurado — e-mails ficam marcados como ignorados até o administrador configurar ATOM_SMTP_*.'}
+            </Typography>
+            {prefsMsg && <Alert severity="success" sx={{ mb: 2 }}>{prefsMsg}</Alert>}
+            {prefs && (
+              <Stack spacing={1.5}>
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={prefs.notify_on_state_change}
+                      onChange={(_, v) => setPrefs({ ...prefs, notify_on_state_change: v })}
+                    />
+                  }
+                  label="Disparar canais externos ao mudar de estado"
+                />
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={prefs.email_enabled}
+                      onChange={(_, v) => setPrefs({ ...prefs, email_enabled: v })}
+                    />
+                  }
+                  label={`Notificar por e-mail${prefs.account_email ? ` (${prefs.account_email})` : ''}`}
+                />
+                <TextField
+                  fullWidth
+                  size="small"
+                  label="Webhook HTTPS (opcional)"
+                  placeholder="https://hooks.exemplo.com/atom"
+                  value={prefs.webhook_url}
+                  onChange={(e) => setPrefs({ ...prefs, webhook_url: e.target.value })}
+                />
+                <Box>
+                  <Button variant="contained" size="small" onClick={savePrefs} disabled={prefsSaving}>
+                    {prefsSaving ? <CircularProgress size={16} /> : 'Salvar preferências'}
+                  </Button>
+                </Box>
+              </Stack>
+            )}
+          </CardContent>
+        </Card>
+      </Collapse>
+
+      {notifications.length > 0 && (
+        <Card variant="outlined" sx={{ mb: 3, borderColor: unreadCount > 0 ? 'warning.main' : 'divider' }}>
+          <CardContent>
+            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mb: 1.5 }}>
+              <Typography variant="subtitle1" fontWeight={700}>Alertas recentes</Typography>
+              {unreadCount > 0 && <Chip size="small" color="warning" label={`${unreadCount} não lido(s)`} />}
+              <Box sx={{ flexGrow: 1 }} />
+              {unreadCount > 0 && (
+                <Button size="small" onClick={markAllRead}>Marcar todos como lidos</Button>
+              )}
+            </Stack>
+            <Stack spacing={1}>
+              {notifications.slice(0, 5).map((n) => (
+                <Box
+                  key={n.id}
+                  sx={{
+                    p: 1.5,
+                    border: '1px solid',
+                    borderColor: n.read_at ? 'divider' : 'warning.main',
+                    borderRadius: 1,
+                  }}
+                >
+                  <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                    <Typography fontWeight={700} variant="body2">{n.title}</Typography>
+                    {n.channels.map((ch) => (
+                      <Chip
+                        key={ch.channel}
+                        size="small"
+                        variant="outlined"
+                        color={ch.status === 'delivered' ? 'success' : ch.status === 'failed' ? 'error' : 'default'}
+                        label={`${CHANNEL_PT[ch.channel] || ch.channel}: ${STATUS_PT[ch.status] || ch.status}`}
+                      />
+                    ))}
+                    <Box sx={{ flexGrow: 1 }} />
+                    <Typography variant="caption" color="text.secondary">
+                      {new Date(n.created_at).toLocaleString('pt-BR')}
+                    </Typography>
+                    {!n.read_at && (
+                      <Button size="small" onClick={() => markRead(n.id)}>Marcar lida</Button>
+                    )}
+                  </Stack>
+                  <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{n.message}</Typography>
+                </Box>
+              ))}
+            </Stack>
+          </CardContent>
+        </Card>
+      )}
 
       <Card sx={{ mb: 3 }}>
         <CardContent>
