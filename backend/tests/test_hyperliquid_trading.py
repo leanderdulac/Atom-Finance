@@ -233,3 +233,109 @@ def test_cancel_testnet(monkeypatch):
     resp = _client(monkeypatch).post("/cancel", json={"coin": "BTC", "oid": 123})
     assert resp.status_code == 200
     assert fake.calls == [("cancel", "BTC", 123)]
+
+
+# --- safety and failure paths ---
+
+_KEYS = {"HYPERLIQUID_API_WALLET_KEY": "0xabc", "HYPERLIQUID_ACCOUNT_ADDRESS": "0xmaster"}
+
+
+def test_mainnet_order_blocked_without_touching_exchange(monkeypatch):
+    _env(monkeypatch, HYPERLIQUID_TESTNET="false", **_KEYS)
+    fake = _FakeExchange()
+    monkeypatch.setattr(hl, "info_client", lambda cfg: _FakeInfo())
+    monkeypatch.setattr(hl, "exchange_client", lambda cfg: fake)
+    resp = _client(monkeypatch).post(
+        "/order", json={"coin": "BTC", "side": "buy", "size": 0.001, "live": True}
+    )
+    assert resp.status_code == 403
+    assert fake.calls == []
+
+
+def test_mainnet_cancel_blocked_unless_armed(monkeypatch):
+    _env(monkeypatch, HYPERLIQUID_TESTNET="false", **_KEYS)
+    fake = _FakeExchange()
+    monkeypatch.setattr(hl, "exchange_client", lambda cfg: fake)
+    resp = _client(monkeypatch).post("/cancel", json={"coin": "BTC", "oid": 1})
+    assert resp.status_code == 403
+    assert fake.calls == []
+
+
+def test_order_limit_uses_given_price(monkeypatch):
+    _env(monkeypatch, **_KEYS)
+    fake = _FakeExchange()
+    monkeypatch.setattr(hl, "info_client", lambda cfg: _FakeInfo())
+    monkeypatch.setattr(hl, "exchange_client", lambda cfg: fake)
+    resp = _client(monkeypatch).post(
+        "/order",
+        json={"coin": "eth", "side": "sell", "size": 0.01, "price": 3400, "reduce_only": True},
+    )
+    assert resp.status_code == 200, resp.text
+    assert fake.calls == [("order", "ETH", False, 0.01, 3400)]
+    assert resp.json()["reduce_only"] is True
+
+
+def test_order_size_rounding_to_zero_rejected(monkeypatch):
+    _env(monkeypatch, **_KEYS)
+    monkeypatch.setattr(hl, "info_client", lambda cfg: _FakeInfo())
+    resp = _client(monkeypatch).post(
+        "/order", json={"coin": "BTC", "side": "buy", "size": 0.000001}
+    )
+    assert resp.status_code == 422
+
+
+def test_order_without_reference_price_rejected(monkeypatch):
+    _env(monkeypatch, **_KEYS)
+
+    class NoMids(_FakeInfo):
+        def all_mids(self):
+            return {}
+
+    monkeypatch.setattr(hl, "info_client", lambda cfg: NoMids())
+    resp = _client(monkeypatch).post(
+        "/order", json={"coin": "BTC", "side": "buy", "size": 0.001}
+    )
+    assert resp.status_code == 422
+
+
+def test_order_info_and_exchange_failures_are_502(monkeypatch):
+    _env(monkeypatch, **_KEYS)
+    body = {"coin": "BTC", "side": "buy", "size": 0.001}
+
+    class Boom(_FakeInfo):
+        def all_mids(self):
+            raise RuntimeError("down")
+
+    monkeypatch.setattr(hl, "info_client", lambda cfg: Boom())
+    assert _client(monkeypatch).post("/order", json=body).status_code == 502
+
+    class BadExchange(_FakeExchange):
+        def market_open(self, *a, **k):
+            raise RuntimeError("rejected")
+
+    monkeypatch.setattr(hl, "info_client", lambda cfg: _FakeInfo())
+    monkeypatch.setattr(hl, "exchange_client", lambda cfg: BadExchange())
+    assert _client(monkeypatch).post("/order", json=body).status_code == 502
+
+
+def test_account_endpoint(monkeypatch):
+    monkeypatch.setattr(hl, "info_client", lambda cfg: _FakeInfo())
+    _env(monkeypatch)
+    assert _client(monkeypatch).get("/account").status_code == 422
+    _env(monkeypatch, **_KEYS)
+    resp = _client(monkeypatch).get("/account")
+    assert resp.status_code == 200
+    assert resp.json()["state"]["address"] == "0xmaster"
+    assert "0xabc" not in resp.text
+
+
+def test_cancel_exchange_failure_is_502(monkeypatch):
+    _env(monkeypatch, **_KEYS)
+
+    class BadExchange(_FakeExchange):
+        def cancel(self, name, oid):
+            raise RuntimeError("nope")
+
+    monkeypatch.setattr(hl, "exchange_client", lambda cfg: BadExchange())
+    resp = _client(monkeypatch).post("/cancel", json={"coin": "BTC", "oid": 1})
+    assert resp.status_code == 502
