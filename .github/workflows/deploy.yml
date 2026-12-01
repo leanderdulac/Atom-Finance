@@ -11,7 +11,15 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository
+    # No droplet wired yet (docs/PRODUCTION.md:59): skip instead of failing,
+    # so every green push does not end in a red Deploy. Gated on the host
+    # alone on purpose — a half-configured key/user must still fail loudly
+    # at the ssh step rather than pass silently.
+    if: >
+      github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.event == 'push'
+      && github.event.workflow_run.head_repository.full_name == github.repository
+      && secrets.DO_HOST != ''
     runs-on: ubuntu-latest
     environment: production
     steps:
