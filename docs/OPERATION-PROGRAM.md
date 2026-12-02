@@ -47,9 +47,12 @@ level. Each `/check` reads the oracle spot and evaluates:
   touches are missed — stated on every evaluation.
 
 Tables: `operation_monitors`, `monitor_checks` (migration
-`c59e013daef9`). Owner-scoped; writes serialized per owner. The diary
-(`paper_trades`) stays the only trade-state writer — monitors never
-insert there.
+`c59e013daef9`), `monitor_notifications`, `monitor_alert_prefs`
+(migration `d4e8b2c1a901`). Owner-scoped; writes serialized per owner. The
+diary (`paper_trades`) stays the only trade-state writer — monitors never
+insert there. State transitions record in-app notifications and
+optionally dispatch SMTP e-mail / HTTPS webhooks; background checks run
+when `ATOM_MONITOR_JOB=1` (or `ATOM_WORKER_MONITOR=1` in `client_worker`).
 
 ## 4. Calibration (`POST /api/desk/calibration/coverage`)
 
@@ -63,3 +66,21 @@ First measurement (2026-11-17, Yahoo adjusted closes): 90% nominal
 intervals covered 83.9–87.9% across PETR4/BTC × 5/21d horizons — inside
 the 95% band but systematically below nominal (fat-tail shortfall, as
 expected). Full report: `docs/reports/calibration-gbm-20261117.md`.
+
+Second measurement (2026-11-18, versioned PETR4/ETHUSDT snapshot, no
+network): Gaussian vs Student-t(df 4–8) bands. At 90% nominal the t
+engines tie Gaussian within ±1.2pp — heavier daily tails do NOT restore
+central coverage (variance-matched t runs a sharper center). At 98%, t4
+gains 0–2 blocks per cell and never loses. The simulator keeps the t
+engine for what it does honestly (fatter P&L tails, larger ES); the
+coverage shortfall stays open. Full report:
+`docs/reports/calibration-t-20261118.md`, reproducible via
+`python -m app.models.calibration --from-fixtures` from `backend/`.
+
+Third measurement (2026-11-22, same snapshot): trailing-block
+empirical quantiles (`dist="empirical"`, no vol model) restore 90%
+coverage to 87.5–93.1% across the four cells, at the cost of 13–23%
+wider bands and skipped early h=21 blocks. Faster EWMA (λ=0.90) covers
+worse in all four cells, ruling out slow scale adaptation. Empirical
+exists only in calibration (it needs history); the simulator keeps
+normal/t. Full report: `docs/reports/calibration-emp-20261122.md`.

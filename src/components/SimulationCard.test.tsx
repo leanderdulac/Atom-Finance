@@ -81,6 +81,27 @@ describe('SimulationCard', () => {
     }));
   });
 
+  it('offers Student-t shocks and labels the engine from the response', async () => {
+    clientSimulate.mockResolvedValue({
+      n_paths: 5000, n_entered: 5000, p_enter: 1, p_profit: 0.43,
+      p_profit_given_entry: 0.43, p_stop: 0.5, p_target: 0.3, p_expiry: 0.2,
+      pnl_p5: -52, pnl_p25: -11, pnl_p50: 4, pnl_p75: 41, pnl_p95: 91,
+      pnl_mean: 8, expected_shortfall_95: 63, median_holding_days: 9,
+      model: 'student_t_constant_vol', assumptions: { dist: 'student_t', df: 5 },
+      eligible_for_live_trading: false,
+      what_broke: ['Student-t(5 df) shocks at constant vol.'],
+    });
+    render(<SimulationCard {...PROPS} />);
+    await userEvent.click(screen.getByRole('combobox', { name: /choques diários/i }));
+    await userEvent.click(screen.getByRole('option', { name: /t-student/i }));
+    await userEvent.click(screen.getByRole('button', { name: /simular/i }));
+    expect(clientSimulate).toHaveBeenCalledWith(expect.objectContaining({
+      dist: 'student_t', df: 5,
+    }));
+    expect(await screen.findByText(/t-Student \(df 5\) vol/)).toBeInTheDocument();
+    expect(screen.getByText(/Student-t\(5 df\) shocks/)).toBeInTheDocument();
+  });
+
   it('maps bearish to short and surfaces backend errors', async () => {
     clientSimulate.mockRejectedValueOnce(new Error('stop < entry < target'));
     render(<SimulationCard {...PROPS} direction="bearish" />);

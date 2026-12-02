@@ -1,7 +1,7 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import {
-  Box, Drawer, List, ListItemButton, ListItemIcon, ListItemText,
+  Badge, Box, Drawer, List, ListItemButton, ListItemIcon, ListItemText,
   AppBar, Toolbar, Typography, IconButton, Divider, Tooltip, Chip, useMediaQuery,
   CircularProgress, Stack, Button, Menu, MenuItem,
 } from '@mui/material';
@@ -10,10 +10,12 @@ import {
   Timeline, DarkMode, LightMode, Menu as MenuIcon, Waves, Terminal, AutoGraph,
   FindInPage, Functions, TrendingUp, MonetizationOn, CallMerge, RocketLaunch, AutoFixHigh,
   CurrencyExchange, Logout, Science, Percent, MenuBook, Tune, Speed, Person, Visibility,
+  Notifications,
 } from '@mui/icons-material';
 import { ThemeProvider, useThemeMode } from './theme/ThemeProvider';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ClientModeProvider, OperatorModeProvider, useOperatorMode } from './contexts/ClientModeContext';
+import { api } from './services/api';
 import DisclaimerBanner from './components/DisclaimerBanner';
 import MarketTape, { TAPE_HEIGHT } from './components/MarketTape';
 
@@ -58,6 +60,7 @@ const QuantDoctrinePage = lazy(() => import('./pages/QuantDoctrinePage'));
 const ErrorMaximizerPage = lazy(() => import('./pages/ErrorMaximizerPage'));
 const ReadyOperationPage = lazy(() => import('./pages/ReadyOperationPage'));
 const MonitorPage = lazy(() => import('./pages/MonitorPage'));
+const JourneyPage = lazy(() => import('./pages/JourneyPage'));
 const VectorizePage = lazy(() => import('./pages/VectorizePage'));
 function RouteFallback() {
   return (
@@ -120,6 +123,7 @@ const exploratoryItems = [
 const coreItems = [
   { label: 'Operação pronta', path: '/cliente', icon: <ShowChart /> },
   { label: 'Monitores de tese', path: '/cliente/monitores', icon: <Visibility /> },
+  { label: 'Minha jornada', path: '/cliente/jornada', icon: <Timeline /> },
   { label: 'Mesa de operações', path: '/operations', icon: <Speed /> },
   { label: 'Doutrina da mesa', path: '/quant-doctrine', icon: <MenuBook /> },
   { label: 'Mesa de papers', path: '/desk', icon: <Functions /> },
@@ -138,6 +142,7 @@ const coreItems = [
 ];
 function AppLayout() {
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [unreadAlerts, setUnreadAlerts] = useState(0);
   const { mode, toggle } = useThemeMode();
   const compact = useMediaQuery('(max-width:900px)');
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -146,6 +151,21 @@ function AppLayout() {
   const { showDesk } = useOperatorMode();
   const homePath = showDesk ? '/dashboard' : '/cliente';
   const navCore = coreItems;
+
+  useEffect(() => {
+    let alive = true;
+    const syncUnread = () => {
+      api.monitorNotifications(true)
+        .then((res) => { if (alive) setUnreadAlerts(res.unread_count || 0); })
+        .catch(() => { /* optional badge */ });
+    };
+    syncUnread();
+    window.addEventListener('atom:monitor-notifications-changed', syncUnread);
+    return () => {
+      alive = false;
+      window.removeEventListener('atom:monitor-notifications-changed', syncUnread);
+    };
+  }, [location.pathname]);
 
   if (!showDesk && !location.pathname.startsWith('/cliente')) {
     return <Navigate to="/cliente" replace />;
@@ -195,6 +215,13 @@ function AppLayout() {
             />
           </Box>
           <Box sx={{ flexGrow: 1 }} />
+          <Tooltip title="Alertas dos monitores">
+            <IconButton aria-label="Alertas dos monitores" onClick={() => navigate('/cliente/monitores')} sx={{ color: 'text.primary' }}>
+              <Badge badgeContent={unreadAlerts} color="warning" max={99}>
+                <Notifications />
+              </Badge>
+            </IconButton>
+          </Tooltip>
           <Tooltip title={`Switch to ${mode === 'dark' ? 'light' : 'dark'} mode`}>
             <IconButton onClick={toggle} sx={{ color: 'text.primary' }}>
               {mode === 'dark' ? <LightMode /> : <DarkMode />}
@@ -305,6 +332,7 @@ function AppLayout() {
           <Route path="/cliente" element={<ProtectedRoute><ReadyOperationPage /></ProtectedRoute>} />
           <Route path="/cliente/operacao" element={<ProtectedRoute><ReadyOperationPage /></ProtectedRoute>} />
           <Route path="/cliente/monitores" element={<ProtectedRoute><MonitorPage /></ProtectedRoute>} />
+          <Route path="/cliente/jornada" element={<ProtectedRoute><JourneyPage /></ProtectedRoute>} />
           <Route path="/cliente/plano" element={<Navigate to="/cliente" replace />} />
           <Route path="/operations" element={<OperatorRoute><OperationsPage /></OperatorRoute>} />
           <Route path="/dashboard" element={<ProtectedRoute><ExperimentsPage /></ProtectedRoute>} />

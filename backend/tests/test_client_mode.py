@@ -55,3 +55,10 @@ async def test_analyst_is_blocked_operator_is_not(monkeypatch):
 
     op_desk = client.get("/api/desk/doctrine", headers={"Authorization": f"Bearer {mesa}"})
     assert op_desk.status_code == 200
+
+    # Paper-trades desk feed remains blocked in client mode, while the
+    # owner-scoped /api/client/paper-operations feed for Minha jornada stays open.
+    assert client.get("/api/paper-trades/operations", headers={"Authorization": f"Bearer {ana}"}).status_code == 403
+    journey = client.get("/api/client/paper-operations", headers={"Authorization": f"Bearer {ana}"})
+    assert journey.status_code == 200
+    assert journey.json()["trades"] == []

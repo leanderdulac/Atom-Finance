@@ -91,6 +91,11 @@ async def lifespan(_app: FastAPI):
         if context_job_enabled():
             job_tasks.append(asyncio.create_task(context_job_loop(), name="context-prewarm"))
             logger.info("Context prewarm job started")
+        from app.services.monitor_job import job_enabled as monitor_job_enabled
+        from app.services.monitor_job import loop as monitor_job_loop
+        if monitor_job_enabled():
+            job_tasks.append(asyncio.create_task(monitor_job_loop(), name="monitor-check"))
+            logger.info("Monitor check job started")
         try:
             yield
         finally:
@@ -191,6 +196,7 @@ protected.include_router(ai_proxy_router,        prefix="/api/ai",            ta
 from app.api.b3_paper_forward import router as b3_paper_router
 from app.api.desk import router as desk_router
 from app.api.harness import router as harness_router
+from app.api.hyperliquid import router as hyperliquid_router
 from app.api.oracle import router as oracle_router
 from app.api.paper_trades import router as paper_trades_router
 from app.api.stat_arb_paper import router as stat_arb_paper_router
@@ -201,6 +207,7 @@ protected.include_router(desk_router, prefix="/api/desk", tags=["Quant Desk"])
 protected.include_router(harness_router, prefix="/api/harness", tags=["Research Harness"])
 protected.include_router(oracle_router, prefix="/api/oracle", tags=["Oracle"])
 protected.include_router(stat_arb_paper_router, prefix="/api/desk", tags=["Quant Desk"])
+protected.include_router(hyperliquid_router, prefix="/api/broker/hyperliquid", tags=["Broker"])
 from app.api.client import router as client_router
 from app.api.monitors import router as monitors_router
 

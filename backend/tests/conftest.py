@@ -17,6 +17,7 @@ os.environ.setdefault("OLLAMA_ENABLED", "0")
 os.environ.setdefault("ATOM_CLIENT_MODE", "false")
 os.environ.setdefault("ATOM_CLIENT_JOB", "0")
 os.environ.setdefault("ATOM_CONTEXT_JOB", "0")
+os.environ.setdefault("ATOM_MONITOR_JOB", "0")
 os.environ.setdefault("ATOM_WORKER_CONTEXT", "0")
 os.environ.setdefault("ATOM_AGENT_LLM", "ollama")
 os.environ.setdefault("SEARXNG_URL", "")
@@ -115,7 +116,8 @@ def _redacted_database_url() -> str:
 _TABLES = (
     "reports", "users", "experiments", "experiment_reviews",
     "derivative_plans", "source_snapshots", "paper_trades", "paper_events",
-    "sentiment_snapshots",
+    "sentiment_snapshots", "operation_monitors", "monitor_checks",
+    "monitor_notifications", "monitor_alert_prefs",
 )
 
 

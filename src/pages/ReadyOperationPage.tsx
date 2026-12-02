@@ -12,6 +12,7 @@ import { formatDatePtBr, formatPricePtBr } from '../lib/moneyPtBr';
 import { api } from '../services/api';
 import { useClientConfig, type ClientAsset } from '../contexts/ClientModeContext';
 import OracleSpotCard from '../components/OracleSpotCard';
+import ClientOnboarding from '../components/ClientOnboarding';
 import SimulationCard from '../components/SimulationCard';
 import {
   PROFILE_QUESTIONS,
@@ -48,6 +49,7 @@ type BasketLeg = {
   quote_currency?: 'BRL' | 'USD';
   structure?: Structure;
   suggested_size?: SuggestedSize;
+  volatility?: { ewma?: number | null; garch?: number | null; used?: number | null };
   reason?: string;
 };
 
@@ -158,6 +160,27 @@ export default function ReadyOperationPage() {
   const answered = answers.horizon !== null && answers.drop !== null && answers.goal !== null;
   const profile = answered ? recommendedProfile(answers, sleeve) : profileFor('moderado', sleeve);
   const isBasket = Boolean(result?.basket?.length);
+  const horizonDays = horizons.find((h) => h.id === horizon)?.holding_days ?? 21;
+  const monitorableLegs = useMemo(
+    () => (result?.basket ?? []).filter(
+      (leg): leg is BasketLeg & {
+        ticker: string;
+        direction: 'bullish' | 'bearish';
+        entry: number;
+        invalidation: number;
+        target: number;
+      } =>
+        leg.status === 'ready'
+        && Boolean(leg.ticker)
+        && (leg.direction === 'bullish' || leg.direction === 'bearish')
+        && leg.entry != null
+        && leg.invalidation != null
+        && leg.target != null
+        && (leg.suggested_size?.quantity ?? 1) > 0
+        && leg.suggested_size?.can_register_paper !== false,
+    ),
+    [result],
+  );
   const effectiveQty = result?.suggested_size?.quantity ?? result?.quantity ?? 0;
   const notionalBrl = effectiveQty > 0
     ? (result?.suggested_size?.notional_brl
@@ -270,6 +293,39 @@ export default function ReadyOperationPage() {
     } finally { setBusy(false); }
   }
 
+  async function declareBasketMonitors() {
+    if (!monitorableLegs.length) return;
+    setBusy(true); setError(''); setPaperMsg('');
+    try {
+      const results = await Promise.allSettled(
+        monitorableLegs.map((leg) => api.monitorsDeclare({
+          ticker: leg.ticker,
+          direction: leg.direction === 'bullish' ? 'long' : 'short',
+          entry: leg.entry,
+          stop: leg.invalidation,
+          target: leg.target,
+          horizon_days: horizonDays,
+          size: leg.suggested_size?.quantity ?? 1,
+          vol_annual: leg.volatility?.used ?? 0.3,
+          note: 'Perna da carteira mista',
+        })),
+      );
+      const okCount = results.filter((r) => r.status === 'fulfilled').length;
+      const failCount = results.length - okCount;
+      if (okCount > 0) {
+        setPaperMsg(
+          failCount
+            ? `${okCount} monitor(es) declarados para a carteira; ${failCount} falharam.`
+            : `${okCount} monitor(es) declarados para a carteira na tela de monitores.`,
+        );
+      } else {
+        setError('Não foi possível declarar os monitores da carteira.');
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <Stack spacing={3} sx={{ maxWidth: 880, mx: 'auto' }}>
       <Box>
@@ -287,6 +343,8 @@ export default function ReadyOperationPage() {
         Nenhuma ordem vai à corretora. O registro, se você quiser, entra no diário paper como
         «aguardando gatilho». {cfg.disclaimer}
       </Alert>
+
+      <ClientOnboarding />
 
       <Card>
         <CardContent>
@@ -509,8 +567,37 @@ export default function ReadyOperationPage() {
               <Chip label={`Confiança ${result.confidence}`} />
               <Chip label="Paper only" variant="outlined" />
               <Box sx={{ flexGrow: 1 }} />
+              {!isBasket && result.direction && result.ticker && result.entry != null
+                && result.invalidation != null && result.target != null && (
+                <Button
+                  size="small"
+                  variant="contained"
+                  onClick={() => navigate('/cliente/monitores', { state: { prefill: {
+                    ticker: result.ticker, direction: result.direction === 'bullish' ? 'long' : 'short',
+                    entry: result.entry, stop: result.invalidation, target: result.target,
+                    horizon_days: horizonDays,
+                    vol_annual: result.volatility?.used ?? null,
+                    size: result.suggested_size?.quantity ?? result.quantity,
+                  } } })}
+                >
+                  Acompanhar com monitor
+                </Button>
+              )}
+              {isBasket && monitorableLegs.length > 0 && (
+                <Button
+                  size="small"
+                  variant="contained"
+                  disabled={busy}
+                  onClick={declareBasketMonitors}
+                >
+                  {`Declarar monitores da carteira (${monitorableLegs.length})`}
+                </Button>
+              )}
               <Button size="small" variant="outlined" onClick={() => navigate('/cliente/monitores')}>
                 Meus monitores
+              </Button>
+              <Button size="small" variant="outlined" onClick={() => navigate('/cliente/jornada')}>
+                Minha jornada
               </Button>
             </Stack>
             <Typography variant="h6" sx={{ mt: 2 }}>
@@ -554,12 +641,35 @@ export default function ReadyOperationPage() {
                         )}
                       </Stack>
                       {leg.status === 'ready' ? (
-                        <Typography variant="body2" sx={{ mt: 1 }}>
-                          {leg.spot != null ? `agora ${money(leg.spot, ccy)}` : ''}
-                          {leg.entry != null ? ` · gatilho ${money(leg.entry, ccy)}` : ''}
-                          {leg.invalidation != null ? ` · stop ${money(leg.invalidation, ccy)}` : ''}
-                          {leg.suggested_size ? ` · risco ${money(leg.suggested_size.risk_budget_brl)}` : ''}
-                        </Typography>
+                        <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
+                          <Typography variant="body2">
+                            {leg.spot != null ? `agora ${money(leg.spot, ccy)}` : ''}
+                            {leg.entry != null ? ` · gatilho ${money(leg.entry, ccy)}` : ''}
+                            {leg.invalidation != null ? ` · stop ${money(leg.invalidation, ccy)}` : ''}
+                            {leg.suggested_size ? ` · risco ${money(leg.suggested_size.risk_budget_brl)}` : ''}
+                          </Typography>
+                          {leg.ticker && leg.direction && leg.entry != null
+                            && leg.invalidation != null && leg.target != null
+                            && (leg.suggested_size?.quantity ?? 1) > 0
+                            && leg.suggested_size?.can_register_paper !== false && (
+                            <Button
+                              size="small"
+                              variant="outlined"
+                              onClick={() => navigate('/cliente/monitores', { state: { prefill: {
+                                ticker: leg.ticker,
+                                direction: leg.direction === 'bullish' ? 'long' : 'short',
+                                entry: leg.entry,
+                                stop: leg.invalidation,
+                                target: leg.target,
+                                horizon_days: horizonDays,
+                                vol_annual: leg.volatility?.used ?? null,
+                                size: leg.suggested_size?.quantity,
+                              } } })}
+                            >
+                              {`Acompanhar ${leg.ticker}`}
+                            </Button>
+                          )}
+                        </Stack>
                       ) : (
                         <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{leg.reason}</Typography>
                       )}
