@@ -3,7 +3,7 @@
 Research and paper only. Nothing in this module runs on import or on its own. The key is read
 from a file path, never printed, and stripped from every error text. The client refuses to create,
 stop or delete any pod named ``ql-b1``, ``ql-b2`` or ``ql-b3``, and refuses to create a pod whose
-name is not prefixed ``atom-k1-``. Creating a pod spends money: ``create_pod`` needs
+name is not prefixed ``atom-k1-`` or ``atom-kronos-k1-``. Creating a pod spends money: ``create_pod`` needs
 ``approved_by_owner=True``, which only the owner's written approval of a spend cap may set.
 """
 
@@ -16,7 +16,7 @@ from pathlib import Path
 
 BASE = "https://api.runpod.io/v2"
 PROTECTED_NAMES = frozenset({"ql-b1", "ql-b2", "ql-b3"})
-POD_PREFIX = "atom-k1-"
+POD_PREFIXES = ("atom-k1-", "atom-kronos-k1-")
 HARD_CAP_HOURS = 5.0
 PRICE_PER_HOUR_USD = 0.25
 
@@ -73,8 +73,8 @@ class Runpod:
     def create_pod(self, body: dict, approved_by_owner: bool = False):
         name = str(body.get("name", ""))
         assert_not_protected(name)
-        if not name.startswith(POD_PREFIX):
-            raise ValueError(f"K1 pods must be named {POD_PREFIX}*")
+        if not name.startswith(POD_PREFIXES):
+            raise ValueError(f"K1 pods must be named {POD_PREFIXES[0]}* or {POD_PREFIXES[1]}*")
         if not approved_by_owner:
             raise PermissionError("creating a pod spends money; needs the owner's approval")
         return self._call("POST", "/pods", body)
