@@ -7,6 +7,20 @@ from app.services.data_fetcher import DataFetcher
 
 logger = logging.getLogger(__name__)
 
+# Card pairing for Kronos-mini, with Hub revisions pinned on 2026-12-01.
+# Mini must use Tokenizer-2k (group_size 5). Tokenizer-base (group_size 4)
+# shares 0% token ids with Tokenizer-2k, so the previous pairing produced
+# forecasts from the wrong vocabulary.
+KRONOS_MINI_REPO = "NeoQuasar/Kronos-mini"
+KRONOS_MINI_REVISION = "f4e68697d9d5aed55cef5c96aabc3376bcad9f81"
+KRONOS_MINI_TOKENIZER_REPO = "NeoQuasar/Kronos-Tokenizer-2k"
+KRONOS_MINI_TOKENIZER_REVISION = "26966d0035065a0cae0ebad7af8ece35bc1fb51c"
+# Mini's card allows 2048 context tokens. Production keeps 512 because the
+# one-year daily fetch is ~252 bars, already under 512, so raising the
+# window would not add data and would change behaviour beyond this fix.
+KRONOS_MINI_MAX_CONTEXT = 512
+
+
 class KronosAgent:
     _instance = None
     _predictor = None
@@ -22,9 +36,15 @@ class KronosAgent:
             logger.info("Initializing Kronos models from HuggingFace...")
             try:
                 from app.models.kronos import Kronos, KronosPredictor, KronosTokenizer
-                tokenizer = KronosTokenizer.from_pretrained("NeoQuasar/Kronos-Tokenizer-base")
-                model = Kronos.from_pretrained("NeoQuasar/Kronos-mini")
-                cls._predictor = KronosPredictor(model, tokenizer, max_context=512)
+                tokenizer = KronosTokenizer.from_pretrained(
+                    KRONOS_MINI_TOKENIZER_REPO,
+                    revision=KRONOS_MINI_TOKENIZER_REVISION,
+                )
+                model = Kronos.from_pretrained(
+                    KRONOS_MINI_REPO,
+                    revision=KRONOS_MINI_REVISION,
+                )
+                cls._predictor = KronosPredictor(model, tokenizer, max_context=KRONOS_MINI_MAX_CONTEXT)
                 logger.info("Kronos models loaded successfully.")
             except Exception as e:
                 logger.error(f"Error loading Kronos models: {e}")
@@ -63,11 +83,11 @@ class KronosAgent:
         x_df['close'] = hist_df['Close']
         x_df['volume'] = hist_df['Volume']
 
-        # 3. Trim to max context (512)
+        # 3. Trim to max context
         lookback = len(x_df)
-        if lookback > 512:
-            x_df = x_df.tail(512).reset_index(drop=True)
-            lookback = 512
+        if lookback > KRONOS_MINI_MAX_CONTEXT:
+            x_df = x_df.tail(KRONOS_MINI_MAX_CONTEXT).reset_index(drop=True)
+            lookback = KRONOS_MINI_MAX_CONTEXT
 
         x_timestamp = x_df['timestamps']
         

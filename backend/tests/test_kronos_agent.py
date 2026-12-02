@@ -49,6 +49,26 @@ class TestGetPredictor:
         assert second is fake_predictor
         predictor_cls.assert_called_once()  # only initialized once, then cached
 
+    def test_loads_mini_with_tokenizer_2k_and_pinned_revisions(self):
+        """CI lock: pairing and revisions, without downloading weights."""
+        fake_predictor = MagicMock()
+        with patch("app.models.kronos.KronosTokenizer.from_pretrained", return_value=MagicMock()) as tok, \
+             patch("app.models.kronos.Kronos.from_pretrained", return_value=MagicMock()) as mdl, \
+             patch("app.models.kronos.KronosPredictor", return_value=fake_predictor) as predictor_cls:
+            result = KronosAgent.get_predictor()
+
+        assert result is fake_predictor
+        tok.assert_called_once_with(
+            "NeoQuasar/Kronos-Tokenizer-2k",
+            revision="26966d0035065a0cae0ebad7af8ece35bc1fb51c",
+        )
+        mdl.assert_called_once_with(
+            "NeoQuasar/Kronos-mini",
+            revision="f4e68697d9d5aed55cef5c96aabc3376bcad9f81",
+        )
+        _, kwargs = predictor_cls.call_args
+        assert kwargs["max_context"] == 512
+
 
 class TestPredict:
     def test_returns_none_when_predictor_unavailable(self):
