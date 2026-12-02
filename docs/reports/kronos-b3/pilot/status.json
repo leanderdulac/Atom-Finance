@@ -1,0 +1,27 @@
+{
+ "device": "cuda",
+ "done_shards": 23,
+ "forecasts": 1150,
+ "forecasts_by_model": {
+  "base": 350,
+  "mini": 400,
+  "small": 400
+ },
+ "models": [
+  "mini",
+  "small",
+  "base"
+ ],
+ "n_origins": 24,
+ "samples": 20,
+ "seconds_by_model": {
+  "base": 3576.720427751541,
+  "mini": 239.77480626106262,
+  "small": 1121.7631051540375
+ },
+ "started": 1796219772.4658964,
+ "state": "running",
+ "top_n": 50,
+ "total_shards": 72,
+ "updated": 1796224711.6214113
+}

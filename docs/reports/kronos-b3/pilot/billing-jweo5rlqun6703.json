@@ -1,0 +1,13 @@
+{
+ "podId": "jweo5rlqun6703",
+ "name": "atom-kronos-k1-pilot",
+ "timeBilledMs": 14258207,
+ "hoursBilled": 3.9606130555555557,
+ "gpuAmountUsd": 0.950547132641077,
+ "diskAmountUsd": 0.027199074276722968,
+ "cpuAmountUsd": 0,
+ "totalAmountUsd": 0.9777462069178,
+ "diskSpaceBilledGb": 50,
+ "note": "Posted by the provider for 2026-12-02. GPU implied rate is total gpuAmount / hours = US$ 0.24/h.",
+ "eligible_for_live_trading": false
+}

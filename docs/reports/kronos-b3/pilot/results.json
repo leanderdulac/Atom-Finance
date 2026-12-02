@@ -1,0 +1,1202 @@
+{
+ "caveats": [
+  "Kronos pretraining data may include B3 history; pre-cutoff origins are not clean out-of-sample.",
+  "Sharpe uses one observation per monthly origin (12 per year); horizon-5 windows cover about a quarter of each month.",
+  "Portfolio returns winsorised 1/99 per origin; no dividend adjustment; gross unless stated.",
+  "paper only; eligible_for_live_trading stays false"
+ ],
+ "cost_bps_one_way": 25.0,
+ "cutoff": "2025-06-30",
+ "eligible_for_live_trading": false,
+ "embargo_sessions": 0,
+ "first_origin": "2015-08-31",
+ "last_origin": "2024-06-28",
+ "models": [
+  "mini",
+  "small",
+  "base"
+ ],
+ "n_trials_dsr": 6,
+ "n_trials_dsr_incl_baselines": 10,
+ "origins_completed": 7,
+ "paper_only": true,
+ "periods_per_year": 12.0,
+ "revisions": {
+  "NeoQuasar/Kronos-Tokenizer-2k": "26966d0035065a0cae0ebad7af8ece35bc1fb51c",
+  "NeoQuasar/Kronos-Tokenizer-base": "0e0117387f39004a9016484a186a908917e22426",
+  "NeoQuasar/Kronos-base": "2b554741eca47781b64468546e77fef3e85130e6",
+  "NeoQuasar/Kronos-mini": "f4e68697d9d5aed55cef5c96aabc3376bcad9f81",
+  "NeoQuasar/Kronos-small": "901c26c1332695a2a8f243eb2f37243a37bea320"
+ },
+ "schema": "kronos-k1-results/1.0",
+ "table": {
+  "all": {
+   "h20": {
+    "base": {
+     "coverage": {
+      "0.5": 0.1,
+      "0.8": 0.17142857142857143
+     },
+     "crps": {
+      "mean": 0.2261099028049381,
+      "n": 350
+     },
+     "crps_skill_vs_rw": -3.073783838890245,
+     "hit": {
+      "base_rate_up": 0.5085714285714286,
+      "hit": 0.46285714285714286,
+      "n": 350
+     },
+     "ic": {
+      "hit_origins": 0.2857142857142857,
+      "mean_ic": -0.03341450866060709,
+      "n": 7,
+      "std_ic": 0.19719934355877022,
+      "t_stat": -0.4483102149426427
+     },
+     "ic_minus_mom": {
+      "hit_origins": 0.42857142857142855,
+      "mean_ic": -0.10025038586863315,
+      "n": 7,
+      "std_ic": 0.28204417232919543,
+      "t_stat": -0.9404115236853329
+     },
+     "ics": [
+      -0.17301320528211284,
+      0.2504201680672269,
+      -0.08100840336134453,
+      0.23457382953181274,
+      -0.24763505402160862,
+      -0.14016806722689074,
+      -0.07707082833133252
+     ],
+     "ls_dates": [
+      "2015-08-31",
+      "2016-08-31",
+      "2017-12-28",
+      "2021-05-31",
+      "2021-06-30",
+      "2023-07-31",
+      "2024-06-28"
+     ],
+     "ls_gross_monthly": [
+      0.03220385093097866,
+      0.07326776697267005,
+      -0.06960761910784981,
+      0.029391526581577072,
+      -0.023542119520706707,
+      -0.05201738474976678,
+      -0.050601168255403145
+     ],
+     "n_origins_used": 7,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     }
+    },
+    "hist_mean": {
+     "coverage": {
+      "0.5": 0.5828571428571429,
+      "0.8": 0.8628571428571429
+     },
+     "crps": {
+      "mean": 0.057123613907533954,
+      "n": 350
+     },
+     "crps_skill_vs_rw": -0.029186480860473152,
+     "hit": {
+      "base_rate_up": 0.5085714285714286,
+      "hit": 0.5457142857142857,
+      "n": 350
+     },
+     "ic": {
+      "hit_origins": 0.5714285714285714,
+      "mean_ic": 0.04174241125021437,
+      "n": 7,
+      "std_ic": 0.11967269608592235,
+      "t_stat": 0.922850766334858
+     },
+     "ics": [
+      0.21565426170468185,
+      -0.03865546218487395,
+      -0.1038655462184874,
+      -0.05623049219687875,
+      0.15889555822328932,
+      0.01262905162064826,
+      0.10376950780312125
+     ],
+     "ls_dates": [
+      "2015-08-31",
+      "2016-08-31",
+      "2017-12-28",
+      "2021-05-31",
+      "2021-06-30",
+      "2023-07-31",
+      "2024-06-28"
+     ],
+     "ls_gross_monthly": [
+      0.07446977494561058,
+      -0.07002212799794609,
+      0.011731677758190395,
+      -0.05590627728591636,
+      0.13019501050592525,
+      -0.004635502417834645,
+      -0.013426758211632334
+     ],
+     "n_origins_used": 7,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     }
+    },
+    "mini": {
+     "coverage": {
+      "0.5": 0.15428571428571428,
+      "0.8": 0.3
+     },
+     "crps": {
+      "mean": 0.11867518965525839,
+      "n": 350
+     },
+     "crps_skill_vs_rw": -1.1381508005507315,
+     "hit": {
+      "base_rate_up": 0.5085714285714286,
+      "hit": 0.46,
+      "n": 350
+     },
+     "ic": {
+      "hit_origins": 0.42857142857142855,
+      "mean_ic": -0.06647916309380895,
+      "n": 7,
+      "std_ic": 0.2339737242987402,
+      "t_stat": -0.7517396812017529
+     },
+     "ic_minus_mom": {
+      "hit_origins": 0.42857142857142855,
+      "mean_ic": -0.13331504030183502,
+      "n": 7,
+      "std_ic": 0.3204501849199845,
+      "t_stat": -1.1006966426038467
+     },
+     "ics": [
+      -0.18617046818727492,
+      0.2736614645858343,
+      0.025402160864345734,
+      0.19126050420168067,
+      -0.3048739495798319,
+      -0.3089075630252101,
+      -0.15572629051620648
+     ],
+     "ls_dates": [
+      "2015-08-31",
+      "2016-08-31",
+      "2017-12-28",
+      "2021-05-31",
+      "2021-06-30",
+      "2023-07-31",
+      "2024-06-28"
+     ],
+     "ls_gross_monthly": [
+      0.01949302023476638,
+      0.10298474746437727,
+      -0.06748576819937738,
+      0.070724919968347,
+      -0.025886238933439443,
+      -0.10034457036259464,
+      0.003481545284361797
+     ],
+     "n_origins_used": 7,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     }
+    },
+    "mom": {
+     "crps_skill_vs_rw": null,
+     "hit": {
+      "base_rate_up": 0.5085714285714286,
+      "hit": 0.5485714285714286,
+      "n": 350
+     },
+     "ic": {
+      "hit_origins": 0.7142857142857143,
+      "mean_ic": 0.06683587720802607,
+      "n": 7,
+      "std_ic": 0.12226431926111624,
+      "t_stat": 1.446301838655267
+     },
+     "ics": [
+      0.18789915966386553,
+      0.05402160864345738,
+      -0.10271308523409363,
+      -0.055366146458583426,
+      0.22295318127250902,
+      0.02376950780312125,
+      0.13728691476590635
+     ],
+     "ls_dates": [
+      "2015-08-31",
+      "2016-08-31",
+      "2017-12-28",
+      "2021-05-31",
+      "2021-06-30",
+      "2023-07-31",
+      "2024-06-28"
+     ],
+     "ls_gross_monthly": [
+      0.04249700078231417,
+      -0.07002212799794609,
+      -0.011934510475674648,
+      -0.05590627728591636,
+      0.13019501050592525,
+      -0.02525845439178108,
+      0.028099699819120957
+     ],
+     "n_origins_used": 7,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     }
+    },
+    "rw": {
+     "coverage": {
+      "0.5": 0.6057142857142858,
+      "0.8": 0.8714285714285714
+     },
+     "crps": {
+      "mean": 0.055503657471068356,
+      "n": 350
+     },
+     "crps_skill_vs_rw": 0.0,
+     "hit": {
+      "base_rate_up": NaN,
+      "hit": NaN,
+      "n": 0
+     },
+     "ic": {
+      "mean_ic": NaN,
+      "n": 0,
+      "t_stat": NaN
+     },
+     "ics": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "ls_dates": [
+      "2015-08-31",
+      "2016-08-31",
+      "2017-12-28",
+      "2021-05-31",
+      "2021-06-30",
+      "2023-07-31",
+      "2024-06-28"
+     ],
+     "ls_gross_monthly": [
+      0.14633256649200277,
+      -0.04550929075226613,
+      -0.10716785301877031,
+      0.02540245260832541,
+      -0.054561925594896726,
+      -0.02703282230198579,
+      -0.025728899864421728
+     ],
+     "n_origins_used": 7,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     }
+    },
+    "small": {
+     "coverage": {
+      "0.5": 0.24571428571428572,
+      "0.8": 0.4342857142857143
+     },
+     "crps": {
+      "mean": 0.134620203770568,
+      "n": 350
+     },
+     "crps_skill_vs_rw": -1.4254294204078288,
+     "hit": {
+      "base_rate_up": 0.5085714285714286,
+      "hit": 0.5142857142857142,
+      "n": 350
+     },
+     "ic": {
+      "hit_origins": 0.5714285714285714,
+      "mean_ic": 0.0718024352598182,
+      "n": 7,
+      "std_ic": 0.21043269979824797,
+      "t_stat": 0.902765527450958
+     },
+     "ic_minus_mom": {
+      "hit_origins": 0.42857142857142855,
+      "mean_ic": 0.004966558051792126,
+      "n": 7,
+      "std_ic": 0.28166389977898887,
+      "t_stat": 0.046652330977871505
+     },
+     "ics": [
+      -0.07745498199279711,
+      0.45258103241296516,
+      0.06055222088835534,
+      0.2076830732292917,
+      -0.14093637454981991,
+      -0.11010804321728691,
+      0.11030012004801922
+     ],
+     "ls_dates": [
+      "2015-08-31",
+      "2016-08-31",
+      "2017-12-28",
+      "2021-05-31",
+      "2021-06-30",
+      "2023-07-31",
+      "2024-06-28"
+     ],
+     "ls_gross_monthly": [
+      -0.009474221152436856,
+      0.1260532781227768,
+      -0.03530552904340725,
+      0.007926451089523591,
+      0.004030260113365203,
+      -0.06957727402628723,
+      -0.025879730074573892
+     ],
+     "n_origins_used": 7,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     }
+    }
+   },
+   "h5": {
+    "base": {
+     "coverage": {
+      "0.5": 0.15428571428571428,
+      "0.8": 0.2542857142857143
+     },
+     "crps": {
+      "mean": 0.13586692946963885,
+      "n": 350
+     },
+     "crps_skill_vs_rw": -3.4958317863815074,
+     "hit": {
+      "base_rate_up": 0.603448275862069,
+      "hit": 0.4454022988505747,
+      "n": 348
+     },
+     "ic": {
+      "hit_origins": 0.8571428571428571,
+      "mean_ic": 0.1597873435088321,
+      "n": 7,
+      "std_ic": 0.2800596763813134,
+      "t_stat": 1.5095267517356477
+     },
+     "ic_minus_mom": {
+      "hit_origins": 0.5714285714285714,
+      "mean_ic": 0.2453781512605042,
+      "n": 7,
+      "std_ic": 0.5603530068327771,
+      "t_stat": 1.1585724667982806
+     },
+     "ics": [
+      0.0060984393757503004,
+      0.02127250900360144,
+      0.1570708283313325,
+      0.6177671068427371,
+      -0.15841536614645857,
+      0.00849939975990396,
+      0.46621848739495797
+     ],
+     "ls_dates": [
+      "2015-08-31",
+      "2016-08-31",
+      "2017-12-28",
+      "2021-05-31",
+      "2021-06-30",
+      "2023-07-31",
+      "2024-06-28"
+     ],
+     "ls_gross_monthly": [
+      -0.01884969847473319,
+      0.00540489371411261,
+      -0.0005952439397420399,
+      0.09444568514696336,
+      -0.012127002667267206,
+      -0.047704043843824206,
+      0.06818761569740724
+     ],
+     "n_origins_used": 7,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     }
+    },
+    "hist_mean": {
+     "coverage": {
+      "0.5": 0.5371428571428571,
+      "0.8": 0.8171428571428572
+     },
+     "crps": {
+      "mean": 0.0302511544084198,
+      "n": 350
+     },
+     "crps_skill_vs_rw": -0.0010096062007538542,
+     "hit": {
+      "base_rate_up": 0.603448275862069,
+      "hit": 0.5718390804597702,
+      "n": 348
+     },
+     "ic": {
+      "hit_origins": 0.5714285714285714,
+      "mean_ic": -0.0961961927628194,
+      "n": 7,
+      "std_ic": 0.286337631766741,
+      "t_stat": -0.8888499969469043
+     },
+     "ics": [
+      0.013205282112845136,
+      0.24043217286914764,
+      -0.27010804321728693,
+      -0.5152941176470588,
+      0.177719087635054,
+      0.037406962785114045,
+      -0.35673469387755097
+     ],
+     "ls_dates": [
+      "2015-08-31",
+      "2016-08-31",
+      "2017-12-28",
+      "2021-05-31",
+      "2021-06-30",
+      "2023-07-31",
+      "2024-06-28"
+     ],
+     "ls_gross_monthly": [
+      -0.030170684940419967,
+      -0.007775217441795677,
+      -0.04464243292512715,
+      -0.11429044895041475,
+      0.03249528520856022,
+      0.014167113609100989,
+      -0.0689509475200564
+     ],
+     "n_origins_used": 7,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     }
+    },
+    "mini": {
+     "coverage": {
+      "0.5": 0.2542857142857143,
+      "0.8": 0.5342857142857143
+     },
+     "crps": {
+      "mean": 0.0356239613777611,
+      "n": 350
+     },
+     "crps_skill_vs_rw": -0.17879559466128292,
+     "hit": {
+      "base_rate_up": 0.603448275862069,
+      "hit": 0.47413793103448276,
+      "n": 348
+     },
+     "ic": {
+      "hit_origins": 0.7142857142857143,
+      "mean_ic": 0.08190018864688732,
+      "n": 7,
+      "std_ic": 0.22237292729414115,
+      "t_stat": 0.9744330576820557
+     },
+     "ic_minus_mom": {
+      "hit_origins": 0.5714285714285714,
+      "mean_ic": 0.16749099639855938,
+      "n": 7,
+      "std_ic": 0.40633017462154175,
+      "t_stat": 1.0905897493971395
+     },
+     "ics": [
+      0.037791116446578635,
+      0.1506362545018007,
+      0.2569507803121248,
+      -0.14362545018007203,
+      -0.19202881152460982,
+      0.021368547418967588,
+      0.4422088835534213
+     ],
+     "ls_dates": [
+      "2015-08-31",
+      "2016-08-31",
+      "2017-12-28",
+      "2021-05-31",
+      "2021-06-30",
+      "2023-07-31",
+      "2024-06-28"
+     ],
+     "ls_gross_monthly": [
+      0.07485661050954623,
+      0.03847056945265282,
+      -0.005627628920634842,
+      -0.048109283020398526,
+      -0.002404725912673128,
+      -0.006347638734535672,
+      0.09551087384957242
+     ],
+     "n_origins_used": 7,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     }
+    },
+    "mom": {
+     "crps_skill_vs_rw": null,
+     "hit": {
+      "base_rate_up": 0.603448275862069,
+      "hit": 0.5632183908045977,
+      "n": 348
+     },
+     "ic": {
+      "hit_origins": 0.42857142857142855,
+      "mean_ic": -0.08559080775167208,
+      "n": 7,
+      "std_ic": 0.2935795538105225,
+      "t_stat": -0.7713479664534705
+     },
+     "ics": [
+      -0.0012004801920768309,
+      0.2166146458583433,
+      -0.3002641056422569,
+      -0.5373829531812724,
+      0.2456182472989196,
+      0.05824729891956783,
+      -0.2807683073229292
+     ],
+     "ls_dates": [
+      "2015-08-31",
+      "2016-08-31",
+      "2017-12-28",
+      "2021-05-31",
+      "2021-06-30",
+      "2023-07-31",
+      "2024-06-28"
+     ],
+     "ls_gross_monthly": [
+      -0.06074231028477253,
+      -0.007775217441795677,
+      -0.04730332840856115,
+      -0.11429044895041475,
+      0.03249528520856022,
+      -0.0077016094974244,
+      -0.05431226501707544
+     ],
+     "n_origins_used": 7,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     }
+    },
+    "rw": {
+     "coverage": {
+      "0.5": 0.5142857142857142,
+      "0.8": 0.8114285714285714
+     },
+     "crps": {
+      "mean": 0.030220643459392425,
+      "n": 350
+     },
+     "crps_skill_vs_rw": 0.0,
+     "hit": {
+      "base_rate_up": NaN,
+      "hit": NaN,
+      "n": 0
+     },
+     "ic": {
+      "mean_ic": NaN,
+      "n": 0,
+      "t_stat": NaN
+     },
+     "ics": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "ls_dates": [
+      "2015-08-31",
+      "2016-08-31",
+      "2017-12-28",
+      "2021-05-31",
+      "2021-06-30",
+      "2023-07-31",
+      "2024-06-28"
+     ],
+     "ls_gross_monthly": [
+      0.051862817201756936,
+      -0.018528792496651736,
+      -0.04890267981143264,
+      -0.021442782925528026,
+      -0.0010943681182487008,
+      -0.009083910446707893,
+      -0.009458052047758757
+     ],
+     "n_origins_used": 7,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     }
+    },
+    "small": {
+     "coverage": {
+      "0.5": 0.32571428571428573,
+      "0.8": 0.5457142857142857
+     },
+     "crps": {
+      "mean": 0.05248889216839896,
+      "n": 350
+     },
+     "crps_skill_vs_rw": -0.7368555450822365,
+     "hit": {
+      "base_rate_up": 0.603448275862069,
+      "hit": 0.5057471264367817,
+      "n": 348
+     },
+     "ic": {
+      "hit_origins": 1.0,
+      "mean_ic": 0.13553078374206826,
+      "n": 7,
+      "std_ic": 0.1023336930366562,
+      "t_stat": 3.504034088232739
+     },
+     "ic_minus_mom": {
+      "hit_origins": 0.7142857142857143,
+      "mean_ic": 0.22112159149374033,
+      "n": 7,
+      "std_ic": 0.27831222946461937,
+      "t_stat": 2.1020734220866317
+     },
+     "ics": [
+      0.09310924369747899,
+      0.15447779111644658,
+      0.06333733493397359,
+      0.09906362545018006,
+      0.3112124849939976,
+      0.008115246098439374,
+      0.21939975990396157
+     ],
+     "ls_dates": [
+      "2015-08-31",
+      "2016-08-31",
+      "2017-12-28",
+      "2021-05-31",
+      "2021-06-30",
+      "2023-07-31",
+      "2024-06-28"
+     ],
+     "ls_gross_monthly": [
+      0.07154916329623495,
+      -0.001381132069963098,
+      -0.004641345753213979,
+      0.0911784763225859,
+      0.043640254746529286,
+      -0.0064665399358107,
+      0.017781349599921725
+     ],
+     "n_origins_used": 7,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 7,
+      "sharpe_ann": NaN
+     }
+    }
+   }
+  },
+  "post_cutoff": {
+   "h20": {
+    "base": {
+     "crps_skill_vs_rw": null,
+     "hit": {},
+     "ic": {
+      "mean_ic": NaN,
+      "n": 0,
+      "t_stat": NaN
+     },
+     "ic_minus_mom": {},
+     "ics": [],
+     "ls_dates": [],
+     "ls_gross_monthly": [],
+     "n_origins_used": 0,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     }
+    },
+    "hist_mean": {
+     "crps_skill_vs_rw": null,
+     "hit": {},
+     "ic": {
+      "mean_ic": NaN,
+      "n": 0,
+      "t_stat": NaN
+     },
+     "ics": [],
+     "ls_dates": [],
+     "ls_gross_monthly": [],
+     "n_origins_used": 0,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     }
+    },
+    "mini": {
+     "crps_skill_vs_rw": null,
+     "hit": {},
+     "ic": {
+      "mean_ic": NaN,
+      "n": 0,
+      "t_stat": NaN
+     },
+     "ic_minus_mom": {},
+     "ics": [],
+     "ls_dates": [],
+     "ls_gross_monthly": [],
+     "n_origins_used": 0,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     }
+    },
+    "mom": {
+     "crps_skill_vs_rw": null,
+     "hit": {},
+     "ic": {
+      "mean_ic": NaN,
+      "n": 0,
+      "t_stat": NaN
+     },
+     "ics": [],
+     "ls_dates": [],
+     "ls_gross_monthly": [],
+     "n_origins_used": 0,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     }
+    },
+    "rw": {
+     "crps_skill_vs_rw": null,
+     "hit": {},
+     "ic": {
+      "mean_ic": NaN,
+      "n": 0,
+      "t_stat": NaN
+     },
+     "ics": [],
+     "ls_dates": [],
+     "ls_gross_monthly": [],
+     "n_origins_used": 0,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     }
+    },
+    "small": {
+     "crps_skill_vs_rw": null,
+     "hit": {},
+     "ic": {
+      "mean_ic": NaN,
+      "n": 0,
+      "t_stat": NaN
+     },
+     "ic_minus_mom": {},
+     "ics": [],
+     "ls_dates": [],
+     "ls_gross_monthly": [],
+     "n_origins_used": 0,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     }
+    }
+   },
+   "h5": {
+    "base": {
+     "crps_skill_vs_rw": null,
+     "hit": {},
+     "ic": {
+      "mean_ic": NaN,
+      "n": 0,
+      "t_stat": NaN
+     },
+     "ic_minus_mom": {},
+     "ics": [],
+     "ls_dates": [],
+     "ls_gross_monthly": [],
+     "n_origins_used": 0,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     }
+    },
+    "hist_mean": {
+     "crps_skill_vs_rw": null,
+     "hit": {},
+     "ic": {
+      "mean_ic": NaN,
+      "n": 0,
+      "t_stat": NaN
+     },
+     "ics": [],
+     "ls_dates": [],
+     "ls_gross_monthly": [],
+     "n_origins_used": 0,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     }
+    },
+    "mini": {
+     "crps_skill_vs_rw": null,
+     "hit": {},
+     "ic": {
+      "mean_ic": NaN,
+      "n": 0,
+      "t_stat": NaN
+     },
+     "ic_minus_mom": {},
+     "ics": [],
+     "ls_dates": [],
+     "ls_gross_monthly": [],
+     "n_origins_used": 0,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     }
+    },
+    "mom": {
+     "crps_skill_vs_rw": null,
+     "hit": {},
+     "ic": {
+      "mean_ic": NaN,
+      "n": 0,
+      "t_stat": NaN
+     },
+     "ics": [],
+     "ls_dates": [],
+     "ls_gross_monthly": [],
+     "n_origins_used": 0,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     }
+    },
+    "rw": {
+     "crps_skill_vs_rw": null,
+     "hit": {},
+     "ic": {
+      "mean_ic": NaN,
+      "n": 0,
+      "t_stat": NaN
+     },
+     "ics": [],
+     "ls_dates": [],
+     "ls_gross_monthly": [],
+     "n_origins_used": 0,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     }
+    },
+    "small": {
+     "crps_skill_vs_rw": null,
+     "hit": {},
+     "ic": {
+      "mean_ic": NaN,
+      "n": 0,
+      "t_stat": NaN
+     },
+     "ic_minus_mom": {},
+     "ics": [],
+     "ls_dates": [],
+     "ls_gross_monthly": [],
+     "n_origins_used": 0,
+     "portfolio_gross": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_gross_trials_incl_baselines": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     },
+     "portfolio_net": {
+      "dsr": NaN,
+      "n_obs": 0,
+      "sharpe_ann": NaN
+     }
+    }
+   }
+  }
+ }
+}
