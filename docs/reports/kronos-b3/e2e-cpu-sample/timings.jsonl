@@ -1,0 +1,9 @@
+{"model": "mini", "origin": "2021-06-30", "forecasts": 5, "seconds": 41.606, "per_forecast_s": 8.3212, "device": "cpu", "samples": 20, "context_median": 512, "batches": 1}
+{"model": "small", "origin": "2021-06-30", "forecasts": 5, "seconds": 261.779, "per_forecast_s": 52.3558, "device": "cpu", "samples": 20, "context_median": 512, "batches": 1}
+{"model": "base", "origin": "2021-06-30", "forecasts": 5, "seconds": 665.713, "per_forecast_s": 133.1426, "device": "cpu", "samples": 20, "context_median": 512, "batches": 1}
+{"model": "mini", "origin": "2024-06-28", "forecasts": 5, "seconds": 81.723, "per_forecast_s": 16.3445, "device": "cpu", "samples": 20, "context_median": 512, "batches": 1}
+{"model": "small", "origin": "2024-06-28", "forecasts": 5, "seconds": 264.142, "per_forecast_s": 52.8285, "device": "cpu", "samples": 20, "context_median": 512, "batches": 1}
+{"model": "base", "origin": "2024-06-28", "forecasts": 5, "seconds": 565.501, "per_forecast_s": 113.1001, "device": "cpu", "samples": 20, "context_median": 512, "batches": 1}
+{"model": "mini", "origin": "2021-05-31", "forecasts": 5, "seconds": 77.04, "per_forecast_s": 15.408, "device": "cpu", "samples": 20, "context_median": 512, "batches": 1}
+{"model": "small", "origin": "2021-05-31", "forecasts": 5, "seconds": 272.366, "per_forecast_s": 54.4731, "device": "cpu", "samples": 20, "context_median": 512, "batches": 1}
+{"model": "base", "origin": "2021-05-31", "forecasts": 5, "seconds": 736.139, "per_forecast_s": 147.2277, "device": "cpu", "samples": 20, "context_median": 512, "batches": 1}

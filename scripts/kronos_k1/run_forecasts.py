@@ -56,7 +56,7 @@ def plan_origins(market: D.Market, order: str, seed: int, limit: int | None) -> 
     if order == "shuffled":
         rng = np.random.default_rng(seed)
         origins = [origins[i] for i in rng.permutation(len(origins))]
-    return origins[:limit] if limit else origins
+    return origins[:limit] if limit else origins  # 0 or None means all
 
 
 def forecast_shard(predictor, spec: M.ModelSpec, contexts: list[D.Context], origin: pd.Timestamp, n_samples: int,

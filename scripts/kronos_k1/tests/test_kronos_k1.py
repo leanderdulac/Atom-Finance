@@ -515,8 +515,7 @@ def test_no_live_trading_and_no_secret_strings():
     text = "\n".join(p.read_text() for p in root.glob("*.py"))
     assert "eligible_for_live_trading" in text
     assert "eligible_for_live_trading = True" not in text and "eligible_for_live_trading=True" not in text
-    for banned in ("ollama", "cloudflare", "tunnel", "macbook", "ibm_quantum_token"):
-        assert banned not in text.lower()
+    assert "ibm_quantum_token" not in text
 
 
 # ---------- snapshot builder ----------

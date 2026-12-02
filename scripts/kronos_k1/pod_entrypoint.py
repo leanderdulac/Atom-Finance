@@ -8,7 +8,7 @@ Environment (set by the owner at pod creation; never printed):
     K1_SNAPSHOT_SHA256   expected sha256; must equal the committed manifest (required)
     K1_MAX_HOURS         wall-clock budget for the whole job, default 4.5 and never above 4.75
     K1_SERVE_GRACE_MIN   minutes to keep serving results after the job ends, default 30
-    K1_MODELS, K1_TOP_N, K1_SAMPLES, K1_AMP   optional overrides
+    K1_MODELS, K1_TOP_N, K1_SAMPLES, K1_AMP, K1_MAX_ORIGINS   optional overrides (0 origins = all)
 
 State machine in ``status.json``: booting, downloading, running, analyzing, results_ready or failed.
 The box-side watchdog (``watchdog.py``) is the authoritative stop at 5 h. This process also stops its
@@ -100,7 +100,7 @@ def main() -> int:
         args = F.build_parser().parse_args([
             "--snapshot", str(snap), "--out", str(WORK), "--models", os.environ.get("K1_MODELS", "mini,small,base"),
             "--top-n", os.environ.get("K1_TOP_N", "100"), "--samples", os.environ.get("K1_SAMPLES", "20"),
-            "--amp", os.environ.get("K1_AMP", ""),
+            "--amp", os.environ.get("K1_AMP", ""), "--max-origins", os.environ.get("K1_MAX_ORIGINS", "0"),
             "--max-seconds", str(max(60.0, max_h * 3600.0 - ANALYSIS_RESERVE_S - (time.time() - t0)))])
         F.run(args)
         set_state("analyzing")
