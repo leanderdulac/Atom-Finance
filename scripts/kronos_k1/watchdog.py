@@ -47,6 +47,8 @@ def main() -> None:
     ap.add_argument("--pod-id", required=True)
     ap.add_argument("--created-epoch", type=float, required=True)
     ap.add_argument("--cap-hours", type=float, default=HARD_CAP_HOURS)
+    ap.add_argument("--price-per-hour", type=float, default=0.0, help="with --usd-cap, shortens the time cap")
+    ap.add_argument("--usd-cap", type=float, default=0.0, help="total spend ceiling in US$")
     ap.add_argument("--grace-seconds", type=float, default=900.0, help="after results_ready, keep the pod this long for download")
     ap.add_argument("--status-url", default="")
     ap.add_argument("--token-file", default="")
@@ -54,6 +56,9 @@ def main() -> None:
     a = ap.parse_args()
     if a.cap_hours > HARD_CAP_HOURS:
         raise SystemExit(f"cap above the {HARD_CAP_HOURS} h hard limit")
+    if a.price_per_hour > 0 and a.usd_cap > 0:
+        a.cap_hours = min(a.cap_hours, a.usd_cap / a.price_per_hour)
+    print(f"cap hours {a.cap_hours:.3f}", flush=True)
     rp = Runpod(a.key_path)
     token = open(a.token_file, encoding="utf-8").read().strip() if a.token_file else ""
     done_since = None

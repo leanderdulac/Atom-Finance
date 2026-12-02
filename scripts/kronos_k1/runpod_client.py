@@ -81,16 +81,17 @@ class Runpod:
 
 
 def k1_pod_body(name: str, gpu_id: str, token: str, repo_ref: str, snapshot_url: str, snapshot_sha256: str,
-                image: str = "runpod/pytorch:2.8.0-py3.11-cuda12.8.1-cudnn-devel-ubuntu22.04", disk_gb: int = 50) -> dict:
+                image: str = "runpod/pytorch:2.8.0-py3.11-cuda12.8.1-cudnn-devel-ubuntu22.04", disk_gb: int = 50,
+                extra_env: dict | None = None, cloud: str = "SECURE") -> dict:
     """The create-pod request the owner would approve. Builds a dict; sends nothing."""
     assert_not_protected(name)
-    start = (
-        "bash -lc \"set -e; cd /workspace; "
+    script = (
+        "set -e; cd /workspace; "
         f"git clone --depth 1 -b {repo_ref} https://github.com/leanderdulac/Atom-Finance atom-kronos-k1; "
         "cd atom-kronos-k1; pip install -q -r scripts/kronos_k1/requirements-pod.txt; "
-        "python -m scripts.kronos_k1.pod_entrypoint\""
+        "python -m scripts.kronos_k1.pod_entrypoint"
     )
-    return {"name": name, "image": image, "gpu": {"id": gpu_id, "count": 1}, "disk": disk_gb, "ports": ["8000/http"],
-            "args": start,
-            "env": {"K1_TOKEN": token, "K1_SNAPSHOT_URL": snapshot_url, "K1_SNAPSHOT_SHA256": snapshot_sha256,
-                    "K1_MAX_HOURS": "4.5", "HF_HUB_DISABLE_TELEMETRY": "1"}}
+    env = {"K1_TOKEN": token, "K1_SNAPSHOT_URL": snapshot_url, "K1_SNAPSHOT_SHA256": snapshot_sha256,
+           "K1_MAX_HOURS": "4.5", "HF_HUB_DISABLE_TELEMETRY": "1", **(extra_env or {})}
+    return {"name": name, "image": image, "cloud": cloud, "gpu": {"id": gpu_id, "count": 1}, "disk": disk_gb,
+            "ports": ["8000/http"], "cmd": ["bash", "-lc", script], "env": env}
