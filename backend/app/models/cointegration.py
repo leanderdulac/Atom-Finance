@@ -1,19 +1,23 @@
 """
 Engle & Granger (1987) residual-based cointegration and a lagged pairs backtest.
 
-Hedge ratio is OLS of y on x. Stationarity of the residual is tested with ADF(1)
-against MacKinnon (2010) residual-based critical values for the bivariate case.
-The trading loop uses an expanding z-score after a warm-up so the entry threshold
-does not see the future. The hedge that defines the spread is expanding OLS by
-default, or a causal Kalman filter (kalman_beta.py) when hedge_method="kalman".
-This is still a toy: it is not Johansen and not a production execution model.
+The cointegration test is OLS of y on x plus an ADF(1) of the residual against
+MacKinnon (2010) bivariate critical values. The trading hedge defaults to a
+Kalman beta: δ and the observation variance are chosen on an in-sample prefix
+and then frozen. Expanding OLS remains available. The loop trades an expanding
+z-score after a warm-up, signal at t and fill at t+1. Still a toy: not a
+production execution model, and ``eligible_for_live_trading`` stays false.
 """
 
 from __future__ import annotations
 
+from typing import Any, Literal
+
 import numpy as np
 
-from app.models.kalman_beta import kalman_hedge_series
+from app.models.kalman import kalman_regression, select_kalman_hyperparams
+
+HedgeMethod = Literal["kalman", "expanding_ols"]
 
 # MacKinnon (2010) residual-based cointegration tau critical values,
 # constant, no trend, N=1 extra regressor (bivariate), T=∞.
@@ -97,7 +101,7 @@ def engle_granger(y: np.ndarray, x: np.ndarray, significance: float = 0.05) -> d
             "if the ADF t-stat is below the MacKinnon critical value."
         ),
         "what_broke": [
-            "OLS hedge ratio here is a full-sample diagnostic; pairs_backtest defines the traded spread with a causal expanding OLS or Kalman beta.",
+            "The Engle–Granger beta is full-sample OLS. The paper hedge is a separate Kalman (or expanding OLS) path.",
             "ADF has low power in short samples and is sensitive to lag choice.",
             "Bivariate EG ignores a possible third common factor — run johansen() on the panel.",
             "Cointegration can vanish after a corporate action the price series did not adjust.",
@@ -136,6 +140,75 @@ def _expanding_hedge(
     return alpha, beta, res
 
 
+def dynamic_hedge(
+    y: np.ndarray,
+    x: np.ndarray,
+    *,
+    method: HedgeMethod = "kalman",
+    min_est: int = 20,
+    delta: float | None = None,
+    obs_var: float | None = None,
+    insample_end: int | None = None,
+) -> dict[str, Any]:
+    """Causal hedge path.
+
+    ``expanding_ols`` is OLS of ``y[:t+1]`` on ``x[:t+1]``. ``kalman`` publishes
+    the posterior β after bar t and the innovation against the prior. When
+    ``delta`` and ``obs_var`` are omitted they are chosen by innovation
+    likelihood on ``y[:insample_end]`` only (default: the first half, at least
+    60 bars) and frozen for the rest of the series.
+    """
+    y = np.asarray(y, dtype=np.float64)
+    x = np.asarray(x, dtype=np.float64)
+    if y.shape != x.shape or y.ndim != 1:
+        raise ValueError("y and x must be aligned 1-D series")
+    if method == "expanding_ols":
+        alpha, beta, spread = _expanding_hedge(y, x, min_est)
+        return {
+            "method": method,
+            "alpha": alpha,
+            "beta": beta,
+            "spread": spread,
+            "beta_prior": None,
+            "zscore": None,
+            "delta": None,
+            "obs_var": None,
+            "insample_end": None,
+            "hedge": "expanding_ols_frozen_at_entry",
+        }
+    if method != "kalman":
+        raise ValueError("hedge must be 'kalman' or 'expanding_ols'")
+    n = len(y)
+    if (delta is None) ^ (obs_var is None):
+        raise ValueError("pass both delta and obs_var, or neither")
+    cut = insample_end
+    if delta is None:
+        if cut is None:
+            cut = max(60, n // 2)
+        if cut < 40 or cut > n:
+            raise ValueError("insample_end must cover at least 40 bars and not exceed the sample")
+        chosen = select_kalman_hyperparams(y[:cut], x[:cut])
+        delta = chosen.delta
+        obs_var = chosen.obs_var
+    elif cut is None:
+        cut = n
+    if cut is None or delta is None or obs_var is None:
+        raise RuntimeError("Kalman hedge is missing hyperparameters")
+    fit = kalman_regression(y, x, delta=float(delta), obs_var=float(obs_var))
+    return {
+        "method": "kalman",
+        "alpha": fit.alpha,
+        "beta": fit.beta,
+        "spread": fit.spread,
+        "beta_prior": fit.beta_prior,
+        "zscore": fit.zscore,
+        "delta": float(delta),
+        "obs_var": float(obs_var),
+        "insample_end": int(cut),
+        "hedge": "kalman_posterior_frozen_at_entry",
+    }
+
+
 def frozen_spread_return(y0: float, x0: float, y1: float, x1: float, beta0: float) -> float:
     """One-bar return of +1 y vs β0 x on the entry gross notional.
 
@@ -156,8 +229,15 @@ def pairs_backtest(
     commission: float = 0.0005,
     slippage: float = 0.0002,
     initial_capital: float = 100_000.0,
-    hedge_method: str = "expanding_ols",
-    kalman_q_beta: float = 1e-4,
+    *,
+    entry_cost_k: float = 2.0,
+    max_spread_bps: float = 25.0,
+    min_volume: float = 0.0,
+    volume: np.ndarray | None = None,
+    hedge: HedgeMethod = "kalman",
+    kalman_delta: float | None = None,
+    kalman_obs_var: float | None = None,
+    insample_end: int | None = None,
 ) -> dict:
     """
     Dollar-neutral pairs: long the cheap leg / short the rich leg when |z| > entry,
@@ -167,16 +247,12 @@ def pairs_backtest(
     r = (Δy − β0 Δx) / (|y| + |β0||x|), with β frozen at entry. Applying a
     share-count OLS β to percent returns (r_y − β r_x) inflates ETH/SOL-like books.
 
-    The hedge ratio that *defines the z-score* is causal: expanding OLS
-    (α_t, β_t) on data[:t+1] by default, or a Kalman filter
-    (hedge_method="kalman", kalman_q_beta = beta state-noise variance)
-    whose spread is the one-step prediction residual. Either way β is
-    frozen at entry for the open book. `engle_granger` is still run on
-    the full sample as the (legitimate) cointegration hypothesis test
-    and reported as diagnostics.
+    The hedge that *defines the z-score* is causal. The default is a Kalman
+    posterior β and its innovation, with δ and obs_var chosen on the in-sample
+    prefix only. ``hedge='expanding_ols'`` keeps OLS on data[:t+1]. Either way
+    β is frozen at entry. ``engle_granger`` is still the full-sample hypothesis
+    test and is reported as a diagnostic.
     """
-    if hedge_method not in ("expanding_ols", "kalman"):
-        raise ValueError("hedge_method must be 'expanding_ols' or 'kalman'")
     y = np.asarray(y, dtype=np.float64)
     x = np.asarray(x, dtype=np.float64)
     stats = engle_granger(y, x)
@@ -190,21 +266,33 @@ def pairs_backtest(
     n = len(y)
     min_est = 20
     warmup = max(min_est, min(warmup, n // 3))
-    if hedge_method == "kalman":
-        _, beta, spread = kalman_hedge_series(y, x, q_beta=kalman_q_beta, min_est=min_est)
-    else:
-        _, beta, spread = _expanding_hedge(y, x, min_est)
+    path = dynamic_hedge(
+        y, x, method=hedge, min_est=min_est, delta=kalman_delta, obs_var=kalman_obs_var, insample_end=insample_end,
+    )
+    beta = path["beta"]
+    spread = path["spread"]
     spread_window: list[float] = []  # causal residuals accumulated for the expanding z
+
+    from app.models.trading_costs import check_liquidity, four_leg_fraction, pairs_entry_allowed
 
     position = 0  # +1 long spread (long y, short β x)
     equity = initial_capital
+    gross_equity = initial_capital
     curve = [equity]
     trades = 0
     costs_paid = 0.0
+    fee_paid = 0.0
+    half_paid = 0.0
     wins = 0
     closed = 0
     beta0 = 0.0
-    one_way = commission + slippage  # both legs, as a fraction of gross notional
+    # commission = taker fee; slippage = half-spread estimate (no book on this clock).
+    fee_bps = commission * 10_000.0
+    half_bps = slippage * 10_000.0
+    one_way = four_leg_fraction(fee_bps, half_bps, 0.0) / 2.0  # open both legs, fraction of gross
+    round_trip = four_leg_fraction(fee_bps, half_bps, 0.0)
+    skipped: list[dict] = []
+    estimated_spread_bps = 2.0 * half_bps
 
     for t in range(warmup, n - 1):
         st = spread[t]
@@ -227,10 +315,42 @@ def pairs_backtest(
 
         fill = t + 1
         b_sig = beta[t] if np.isfinite(beta[t]) else float(stats["beta"])
+        if position == 0 and target != 0:
+            y_t = float(y[t])
+            x_t = float(x[t])
+            gross_n = abs(y_t) + abs(float(b_sig)) * abs(x_t)
+            expected = (
+                max(abs(z) - exit_z, 0.0) * (sd / gross_n) if gross_n > 0 else float("nan")
+            )
+            vol_t = None if volume is None or t >= len(volume) else float(volume[t])
+            liq = check_liquidity(
+                spread_bps_value=estimated_spread_bps,
+                volume=vol_t,
+                max_spread_bps=max_spread_bps,
+                min_volume=min_volume,
+            )
+            reason = None if liq.ok else liq.reason
+            if reason is None and not pairs_entry_allowed(expected, fee_bps, half_bps, 0.0, entry_cost_k):
+                reason = "expected_gain"
+            if reason is not None:
+                skipped.append({
+                    "t": int(t),
+                    "reason": reason,
+                    "expected_gain": None if not np.isfinite(expected) else round(float(expected), 8),
+                    "round_trip_cost": round_trip,
+                    "k": entry_cost_k,
+                    "legs": 4,
+                    "spread_bps": liq.spread_bps,
+                })
+                target = 0
         if target != position:
             turnover = abs(target - position)
             cost = turnover * one_way
-            costs_paid += cost * equity
+            drag = cost * equity
+            costs_paid += drag
+            rate_sum = fee_bps + half_bps
+            fee_paid += drag * (fee_bps / rate_sum) if rate_sum > 0 else 0.0
+            half_paid += drag * (half_bps / rate_sum) if rate_sum > 0 else 0.0
             equity *= 1.0 - cost
             if position != 0:
                 closed += 1
@@ -245,6 +365,7 @@ def pairs_backtest(
                 beta0,
             )
             equity *= 1.0 + pnl
+            gross_equity *= 1.0 + pnl
         curve.append(equity)
 
     rets = np.diff(curve) / np.array(curve[:-1])
@@ -262,6 +383,27 @@ def pairs_backtest(
         "warmup": warmup,
         "trades": trades,
         "costs_paid": round(float(costs_paid), 4),
+        "fee": round(float(fee_paid), 4),
+        "half_spread": round(float(half_paid), 4),
+        "slippage": 0.0,
+        "cost_components": {
+            "fee_bps": fee_bps,
+            "half_spread_bps": half_bps,
+            "slippage_bps": 0.0,
+            "half_spread_source": "estimate",
+            "slippage_source": "estimate",
+            "flagged_estimate": True,
+            "four_leg_fraction": round_trip,
+            "entry_cost_k": entry_cost_k,
+            "legs": 4,
+        },
+        "gross_return_pct": round((gross_equity / initial_capital - 1.0) * 100, 4),
+        "n_skipped": len(skipped),
+        "skipped_by_reason": {
+            reason: sum(1 for row in skipped if row.get("reason") == reason)
+            for reason in ("expected_gain", "spread", "volume", "volume_unavailable")
+        },
+        "skipped_signals": skipped[:40],
         "total_return_pct": round(total * 100, 4),
         "sharpe": round(sharpe, 4),
         "max_drawdown_pct": round(mdd * 100, 4),
@@ -269,23 +411,21 @@ def pairs_backtest(
         "final_equity": round(float(curve[-1]), 2),
         "win_day_pct": round(100.0 * wins / max(len(rets), 1), 2),
         "costs_drag_note": (
-            "One-way cost (c+s) of gross two-leg notional at each unit of turnover; "
-            "round-trip is 2×(c+s). β frozen at entry."
+            "Fee + half-spread estimate (no bid/ask on this clock, flagged) of gross "
+            "two-leg notional at each unit of turnover. Four legs (open and close, "
+            "both names) = 2×(fee+half-spread). Entry only if expected reversion "
+            "covers k times that round trip. β frozen at entry."
         ),
         "pnl_unit": "gross_two_leg_notional",
-        "hedge": "kalman_frozen_at_entry" if hedge_method == "kalman" else "expanding_ols_frozen_at_entry",
-        "hedge_method": hedge_method,
-        "kalman_q_beta": float(kalman_q_beta) if hedge_method == "kalman" else None,
+        "hedge": path["hedge"],
+        "kalman_delta": path["delta"],
+        "kalman_obs_var": path["obs_var"],
+        "kalman_insample_end": path["insample_end"],
         "out_of_sample": False,
         "eligible_for_live_trading": False,
         "equity_curve_sample": [round(v, 2) for v in curve[:: max(1, len(curve) // 80)]],
         "what_broke": stats["what_broke"] + [
-            (
-                "Kalman beta moves daily for the signal but the open book freezes β at entry; "
-                "a regime break mid-trade leaves the hedge stale until exit, and re-hedging daily would add turnover cost."
-                if hedge_method == "kalman"
-                else "Expanding hedge ratio is a toy OLS; the Kalman hedge (hedge_method='kalman') reacts faster to regime breaks."
-            ),
+            "β is frozen at entry. Kalman δ and obs_var, when estimated, use only the in-sample prefix.",
             "β shares of x vs 1 share of y ignores lot size, borrow, and dividend timing.",
             "PnL is (Δy − β0 Δx)/(|y|+|β0||x|); r_y − β r_x with share-count β inflates the book.",
             "No capacity, no halt on residual-variance jumps, no corporate-action calendar.",

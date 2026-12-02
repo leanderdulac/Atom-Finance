@@ -116,7 +116,32 @@ body {
 }
 
 .atom-skip-link:focus {
-  top: 12px;
+  top: 44px;
+}
+
+@keyframes atom-tape-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.atom-tape-track {
+  animation: atom-tape-marquee 70s linear infinite;
+}
+
+.atom-tape:hover .atom-tape-track,
+.atom-tape:focus-within .atom-tape-track {
+  animation-play-state: paused;
+}
+
+.atom-tape-static,
+.atom-tape-static .atom-tape-track {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atom-tape-track {
+    animation: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

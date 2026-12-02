@@ -15,7 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -26,7 +26,15 @@ from app.models.afml.cv import PurgedKFold
 from app.models.afml.gate import gate_trial
 from app.models.afml.labeling import triple_barrier_on_pnl
 from app.models.afml.trials import TrialRegistry
-from app.models.cointegration import _expanding_hedge, _half_life, engle_granger, johansen
+from app.models.cointegration import HedgeMethod, _half_life, dynamic_hedge, engle_granger, johansen
+from app.models.stationarity import mean_reversion_prefilter
+from app.models.trading_costs import (
+    DEFAULT_ENTRY_K,
+    DEFAULT_MAX_SPREAD_BPS,
+    check_liquidity,
+    costs_included_flag,
+    pairs_entry_allowed,
+)
 from app.models.winners_curse import DEFAULT_PERIODS
 
 FAMILY_ID = "pairs_gatev_avellaneda"
@@ -45,9 +53,9 @@ DEMO_N = 2200
 DEMO_SEED = 11
 
 _WHAT_BROKE = [
-    "Sinal primário é o z expanding do resíduo EG (Gatev / Avellaneda–Lee), não um Kalman.",
+    "Sinal primário padrão é o z expanding do resíduo OLS (Gatev / Avellaneda–Lee).",
     "PnL é retorno sobre o nocional bruto das duas pernas (|y|+|β||x|), hedge congelado na entrada.",
-    "β expanding é OLS em nível, congelado na entrada; ainda não é Kalman.",
+    "Com hedge='kalman', δ e a variância de observação saem só do prefixo in-sample e ficam congelados.",
     "Lote, aluguel e funding de perpétuo ficam de fora do PnL à vista.",
     "Meta-rótulo é um RF raso com purga/embargo — não é um modelo de produção.",
     "DSR ≥ 0,95 autoriza só considerar paper. eligible_for_live_trading permanece false.",
@@ -56,11 +64,16 @@ _WHAT_BROKE = [
 
 
 def round_trip_cost(commission: float = COMMISSION, slippage: float = SLIPPAGE) -> float:
-    """Open+close, both legs, as a fraction of gross two-leg notional.
+    """Four-leg cost as a fraction of gross two-leg notional.
 
-    Each fill costs ``commission+slippage`` of that leg. Two legs, twice
-    (open and close) ⇒ 2×(c+s) × (|y|+|β||x|).
+    ``commission`` is the taker fee fraction. ``slippage`` is the half-spread
+    estimate used when the series has no bid/ask (flagged upstream). Impact
+    beyond that touch is 0 unless a book depth is supplied to ``quote_fill``.
+    Open and close on both legs = ``2 * (fee + half_spread)``.
     """
+    # Same expression as four_leg_fraction(fee_bps, half_bps, 0). Multiplying the
+    # fractions by 1e4 and dividing again changes the last bits, so the clock
+    # keeps 2×(fee + half-spread) on the fractions it was given.
     return 2.0 * (commission + slippage)
 
 
@@ -103,18 +116,39 @@ def _vol20(prices: np.ndarray) -> np.ndarray:
     return pd.Series(r).rolling(20, min_periods=10).std().to_numpy()
 
 
-def causal_pairs_state(y: np.ndarray, x: np.ndarray, warmup: int = WARMUP) -> dict[str, np.ndarray]:
-    """Expanding hedge, residual z and 20-bar leg vol. Information at t uses ≤ t.
+def causal_pairs_state(
+    y: np.ndarray,
+    x: np.ndarray,
+    warmup: int = WARMUP,
+    *,
+    hedge: str = "expanding_ols",
+    kalman_delta: float | None = None,
+    kalman_obs_var: float | None = None,
+    insample_end: int | None = None,
+) -> dict[str, Any]:
+    """Hedge, residual z and 20-bar leg vol. Information at t uses ≤ t.
 
-    β_t is OLS on data[:t+1] (Gatev residual). The fill is the next bar, so
-    today's print is not in the trade PnL. During the hold, β is frozen at
-    entry — see ``frozen_gross_path``.
+    The default β_t is OLS on data[:t+1] (Gatev residual). ``hedge='kalman'``
+    uses the posterior beta and the innovation, with δ / obs_var taken from
+    the caller or chosen on ``y[:insample_end]`` only. The fill is the next
+    bar. During the hold, β is frozen at entry — see ``frozen_gross_path``.
     """
     y = np.asarray(y, dtype=np.float64)
     x = np.asarray(x, dtype=np.float64)
     if y.shape != x.shape or len(y) < warmup + 20:
         raise ValueError("Need two aligned series longer than the warmup")
-    alpha, beta, spread = _expanding_hedge(y, x, 20)
+    if hedge not in ("expanding_ols", "kalman"):
+        raise ValueError("hedge must be 'expanding_ols' or 'kalman'")
+    path = dynamic_hedge(
+        y,
+        x,
+        method=cast(HedgeMethod, hedge),
+        min_est=20,
+        delta=kalman_delta,
+        obs_var=kalman_obs_var,
+        insample_end=insample_end,
+    )
+    alpha, beta, spread = path["alpha"], path["beta"], path["spread"]
     z, mu, sd = _expanding_z(spread, 20)
     return {
         "alpha": alpha,
@@ -125,6 +159,10 @@ def causal_pairs_state(y: np.ndarray, x: np.ndarray, warmup: int = WARMUP) -> di
         "resid_std": sd,
         "y_vol20": _vol20(y),
         "x_vol20": _vol20(x),
+        "hedge": path["hedge"],
+        "kalman_delta": path["delta"],
+        "kalman_obs_var": path["obs_var"],
+        "insample_end": path["insample_end"],
     }
 
 
@@ -201,17 +239,39 @@ def build_event_table(
     x: np.ndarray,
     *,
     entry_z: float = ENTRY_Z,
+    exit_z: float = EXIT_Z,
     warmup: int = WARMUP,
     commission: float = COMMISSION,
     slippage: float = SLIPPAGE,
     pt: float = PT_MULT,
     sl: float = SL_MULT,
     min_events: int = MIN_EVENTS,
-) -> tuple[pd.DataFrame, dict[str, np.ndarray]]:
-    """Primary entries → three-barrier labels net of round-trip costs."""
-    state = causal_pairs_state(y, x, warmup=warmup)
+    entry_cost_k: float = DEFAULT_ENTRY_K,
+    max_spread_bps: float = DEFAULT_MAX_SPREAD_BPS,
+    min_volume: float = 0.0,
+    volume: np.ndarray | None = None,
+    hedge: str = "expanding_ols",
+    kalman_delta: float | None = None,
+    kalman_obs_var: float | None = None,
+    insample_end: int | None = None,
+) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Primary entries → three-barrier labels net of the four-leg cost."""
+    state = causal_pairs_state(
+        y,
+        x,
+        warmup=warmup,
+        hedge=hedge,
+        kalman_delta=kalman_delta,
+        kalman_obs_var=kalman_obs_var,
+        insample_end=insample_end,
+    )
     entries = primary_entry_indices(state["z"], entry_z=entry_z, warmup=warmup)
     cost = round_trip_cost(commission, slippage)
+    fee_bps = commission * 10_000.0
+    half_bps = slippage * 10_000.0
+    # No touch on a close series: the quoted spread is twice the half-spread estimate.
+    estimated_spread_bps = 2.0 * half_bps
+    skipped: list[dict[str, Any]] = []
     sides, widths, horizons, hls, z5 = [], [], [], [], []
     keep = []
     chunks: list[pd.DataFrame] = []
@@ -227,6 +287,30 @@ def build_event_table(
             continue
         sd = state["resid_std"][t0]
         g = gross_notional(float(y[t0]), float(x[t0]), b0)
+        vol_t = None if volume is None or int(t0) >= len(volume) else float(volume[int(t0)])
+        liq = check_liquidity(
+            spread_bps_value=estimated_spread_bps,
+            volume=vol_t,
+            max_spread_bps=max_spread_bps,
+            min_volume=min_volume,
+        )
+        if not liq.ok:
+            skipped.append({"t0": int(t0), "reason": liq.reason, "spread_bps": liq.spread_bps, "volume": liq.volume})
+            continue
+        # Distance from this print to the exit band, as a return on gross notional.
+        expected = (
+            float(max(abs(z0) - exit_z, 0.0) * (sd / g)) if np.isfinite(sd) and g > 0 else float("nan")
+        )
+        if not pairs_entry_allowed(expected, fee_bps, half_bps, 0.0, entry_cost_k):
+            skipped.append({
+                "t0": int(t0),
+                "reason": "expected_gain",
+                "expected_gain": None if not np.isfinite(expected) else round(expected, 8),
+                "round_trip_cost": cost,
+                "k": entry_cost_k,
+                "legs": 4,
+            })
+            continue
         width = float(sd / g) if np.isfinite(sd) and g > 0 else 0.0
         width = max(width, 0.003)
         hl = _event_half_life(state["spread"], int(t0))
@@ -246,6 +330,9 @@ def build_event_table(
         "t0", "t1", "side", "touch", "ret", "ret_net", "bin",
         "z_delta_5", "half_life", "horizon",
     ]
+    state["n_raw_entries"] = np.array([len(entries)])
+    state["n_skipped"] = np.array([len(skipped)])
+    state["skipped_log"] = skipped  # type: ignore[assignment]
     if not chunks or len(keep) < min_events:
         if min_events > 0:
             raise ValueError(
@@ -422,13 +509,36 @@ def _oos_slice(n: int, oos_frac: float) -> int:
     return min(max(cut, 60), n - 60) if n >= 120 else n // 2
 
 
+def _signal_summary(events: pd.DataFrame, state: dict[str, Any], cost: float) -> dict[str, Any]:
+    raw = int(np.asarray(state.get("n_raw_entries", [0]))[0]) if "n_raw_entries" in state else 0
+    log = state.get("skipped_log") or []
+    reasons = ("expected_gain", "spread", "volume", "volume_unavailable")
+    gross = float(events["ret"].sum()) if not events.empty and "ret" in events else 0.0
+    net = float(events["ret_net"].sum()) if not events.empty and "ret_net" in events else 0.0
+    return {
+        "raw_crosses": raw,
+        "labeled": int(len(events)),
+        "n_skipped": int(len(log)),
+        "skipped_by_reason": {reason: sum(1 for row in log if row.get("reason") == reason) for reason in reasons},
+        "skipped_sample": list(log)[:20],
+        "gross_total": round(gross, 8),
+        "net_total": round(net, 8),
+        "round_trip_cost": cost,
+    }
+
+
 def evaluate_pairs_meta(
     y: np.ndarray,
     x: np.ndarray,
     *,
     entry_z: float = ENTRY_Z,
+    exit_z: float = EXIT_Z,
     commission: float = COMMISSION,
     slippage: float = SLIPPAGE,
+    entry_cost_k: float = DEFAULT_ENTRY_K,
+    max_spread_bps: float = DEFAULT_MAX_SPREAD_BPS,
+    min_volume: float = 0.0,
+    volume: np.ndarray | None = None,
     threshold: float = META_THRESHOLD,
     warmup: int = WARMUP,
     registry: TrialRegistry | None = None,
@@ -446,6 +556,10 @@ def evaluate_pairs_meta(
     regime_veto: bool = False,
     register_primary: bool = True,
     meta_variant: str = "meta_filtered",
+    hedge: str = "expanding_ols",
+    kalman_delta: float | None = None,
+    kalman_obs_var: float | None = None,
+    insample_end: int | None = None,
 ) -> dict[str, Any]:
     """Run primary pairs → triple barrier → meta-label OOF → DSR gate.
 
@@ -456,8 +570,10 @@ def evaluate_pairs_meta(
     x = np.asarray(x, dtype=np.float64)
     cost = round_trip_cost(commission, slippage)
     events, state = build_event_table(
-        y, x, entry_z=entry_z, warmup=warmup, commission=commission, slippage=slippage,
-        min_events=min_events,
+        y, x, entry_z=entry_z, exit_z=exit_z, warmup=warmup, commission=commission, slippage=slippage,
+        min_events=min_events, entry_cost_k=entry_cost_k, max_spread_bps=max_spread_bps,
+        min_volume=min_volume, volume=volume, hedge=hedge, kalman_delta=kalman_delta,
+        kalman_obs_var=kalman_obs_var, insample_end=insample_end,
     )
     if not events.empty:
         idx = events["t0"].to_numpy(dtype=int)
@@ -542,16 +658,21 @@ def evaluate_pairs_meta(
     if pair_id:
         params_common["pair_id"] = pair_id
     params_common["pnl_unit"] = "gross_two_leg_notional"
-    params_common["hedge"] = "expanding_ols_frozen_at_entry"
+    params_common["hedge"] = state.get("hedge", "expanding_ols_frozen_at_entry")
+    if state.get("kalman_delta") is not None:
+        params_common["kalman_delta"] = state["kalman_delta"]
+        params_common["kalman_obs_var"] = state["kalman_obs_var"]
+        params_common["kalman_insample_end"] = state["insample_end"]
     meta_trial = None
+    net_of_costs = costs_included_flag(round_trip_cost=cost, model_applied=True)
     if register_primary:
         registry.register(
             family_id,
             {**params_common, "variant": "primary_triple_barrier"},
             returns=bar_primary[warmup:].tolist(),
-            costs_included=True,
+            costs_included=net_of_costs,
             periods_per_year=periods_per_year,
-            notes="Todas as entradas Gatev/EG, barreiras triplas, custo nas duas pernas, PnL/nocional bruto.",
+            notes="Todas as entradas Gatev/EG, barreiras triplas, custo das 4 pernas, PnL/nocional bruto.",
         )
     meta_trial = registry.register(
         family_id,
@@ -563,13 +684,13 @@ def evaluate_pairs_meta(
             "feature_set": ",".join(used_cols),
         },
         returns=bar_filtered[warmup:].tolist(),
-        costs_included=True,
+        costs_included=net_of_costs,
         periods_per_year=periods_per_year,
         notes="Mesmo primário; só opera se P(sucesso) OOF ≥ limiar; tamanho ∝ probabilidade.",
     )
     verdict = None
     if apply_gate:
-        verdict = gate_trial(registry, family_id, costs_included=True, trial_id=meta_trial.id)
+        verdict = gate_trial(registry, family_id, costs_included=net_of_costs, trial_id=meta_trial.id)
     n_trials = registry.count(family_id)
     if close_reg:
         registry.close()
@@ -586,6 +707,18 @@ def evaluate_pairs_meta(
     )
     eg = engle_granger(y, x)
     cut = _oos_slice(len(y), oos_frac)
+    stationarity_insample = None
+    if hedge == "kalman":
+        end = state.get("insample_end") or cut
+        try:
+            stationarity_insample = mean_reversion_prefilter(np.asarray(state["spread"])[: int(end)])
+        except ValueError:
+            stationarity_insample = {
+                "verdict": None,
+                "candidate": False,
+                "eligible_for_live_trading": False,
+                "use": "prefilter_only",
+            }
     try:
         eg_oos = engle_granger(y[cut:], x[cut:])
         eg_oos_payload = {
@@ -635,6 +768,18 @@ def evaluate_pairs_meta(
         "entry_z": entry_z,
         "threshold": threshold,
         "round_trip_cost": cost,
+        "cost_model": {
+            "fee_bps": commission * 10_000.0,
+            "half_spread_bps": slippage * 10_000.0,
+            "slippage_bps": 0.0,
+            "half_spread_source": "estimate",
+            "slippage_source": "estimate",
+            "flagged_estimate": True,
+            "four_leg_fraction": cost,
+            "entry_cost_k": entry_cost_k,
+            "legs": 4,
+        },
+        "signals": _signal_summary(events, state, cost),
         "periods_per_year": float(periods_per_year),
         "engle_granger": {
             "cointegrated": eg["cointegrated"],
@@ -655,12 +800,26 @@ def evaluate_pairs_meta(
         "eligible_for_live_trading": False,
         "out_of_sample": True,
         "pnl_unit": "gross_two_leg_notional",
+        "hedge": state.get("hedge"),
+        "kalman": None if state.get("kalman_delta") is None else {
+            "delta": state["kalman_delta"],
+            "obs_var": state["kalman_obs_var"],
+            "insample_end": state["insample_end"],
+        },
+        "stationarity_insample": stationarity_insample,
         "n_overlapping": 0 if events.empty else _count_overlaps(events),
         "meta_variant": meta_variant,
         "feature_cols": used_cols,
         "regime_veto": regime_veto,
         "math": (
+            (
+                "Primário: z do spread de inovação do Kalman; β a posteriori, δ e obs_var "
+                "escolhidos só no prefixo in-sample e congelados. Fill em t+1, β congelado na entrada. "
+            )
+            if hedge == "kalman"
+            else
             "Primário: z expanding do resíduo y−(α_t+β_t x) (OLS em data[:t+1]; fill em t+1). "
+        ) + (
             "Rótulo: primeira barreira no PnL com β congelado na entrada, retorno sobre |y|+|β||x|, líquido de 2×(taxa+spread). "
             "Meta: RF com PurgedKFold + embargo; P(bin=1) OOF. "
             "Gate: DSR de Bailey & López de Prado ≥ 0,95 com N registrado, assimetria, curtose e MinTRL."

@@ -3,7 +3,7 @@ import asyncio
 from functools import partial
 
 import numpy as np
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from app.models.capm import CAPMAnalyzer
@@ -22,13 +22,6 @@ class BetaRequest(BaseModel):
     market_returns: list[float] = Field(..., min_length=30)
     risk_free_rate: float = Field(0.05, ge=0, le=0.2)
     market_premium: float = Field(0.06, ge=0, le=0.2)
-
-
-class BetaDynamicRequest(BaseModel):
-    asset_returns: list[float] = Field(..., min_length=130)
-    market_returns: list[float] = Field(..., min_length=130)
-    window: int = Field(120, ge=10, le=500)
-    q_beta: float = Field(5e-4, gt=0, le=0.1)
 
 
 class KellyRequest(BaseModel):
@@ -87,20 +80,6 @@ async def compute_beta(req: BetaRequest):
     )
     capm = CAPMAnalyzer.expected_return(result["beta"], req.risk_free_rate, req.market_premium)
     return {**result, "capm": capm}
-
-
-@router.post("/beta-dynamic")
-async def dynamic_beta(req: BetaDynamicRequest):
-    """Beta dinâmico: janela móvel de 120 dias × filtro de Kalman (paper only)."""
-    if len(req.asset_returns) != len(req.market_returns):
-        raise HTTPException(400, "asset_returns and market_returns must have the same length")
-    return await _run_in_thread(
-        CAPMAnalyzer.dynamic_beta,
-        np.array(req.asset_returns),
-        np.array(req.market_returns),
-        req.window,
-        req.q_beta,
-    )
 
 
 @router.post("/kelly")

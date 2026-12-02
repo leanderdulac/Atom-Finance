@@ -176,6 +176,9 @@ protected.include_router(ml_router,              prefix="/api/ml",            ta
 protected.include_router(neural_sde_router,      prefix="/api/neural-sde",    tags=["Neural SDE"])
 protected.include_router(black_swan_router,      prefix="/api/black-swan",    tags=["Black Swan Detection"])
 protected.include_router(market_data_router,     prefix="/api/market-data",   tags=["Market Data"])
+from app.api.tape import router as tape_router
+
+protected.include_router(tape_router, prefix="/api/market-data", tags=["Market Data"])
 protected.include_router(ibovespa_router,        prefix="/api/ibovespa",      tags=["Ibovespa Dashboard"])
 protected.include_router(options_router,         prefix="/api/ai/options-expert", tags=["AI Options Agent"])
 protected.include_router(reports_router,         prefix="/api/reports",       tags=["Reports"])
@@ -190,14 +193,18 @@ protected.include_router(binance_router,         prefix="/api/binance",       ta
 protected.include_router(ai_proxy_router,        prefix="/api/ai",            tags=["AI Proxy"])
 
 
+from app.api.b3_paper_forward import router as b3_paper_router
 from app.api.desk import router as desk_router
+from app.api.harness import router as harness_router
 from app.api.hyperliquid import router as hyperliquid_router
 from app.api.oracle import router as oracle_router
 from app.api.paper_trades import router as paper_trades_router
 from app.api.stat_arb_paper import router as stat_arb_paper_router
 
+protected.include_router(b3_paper_router, prefix="/api/b3-paper", tags=["B3 Paper Forward"])
 protected.include_router(paper_trades_router, prefix="/api/paper-trades", tags=["Paper Trading"])
 protected.include_router(desk_router, prefix="/api/desk", tags=["Quant Desk"])
+protected.include_router(harness_router, prefix="/api/harness", tags=["Research Harness"])
 protected.include_router(oracle_router, prefix="/api/oracle", tags=["Oracle"])
 protected.include_router(stat_arb_paper_router, prefix="/api/desk", tags=["Quant Desk"])
 protected.include_router(hyperliquid_router, prefix="/api/broker/hyperliquid", tags=["Broker"])

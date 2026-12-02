@@ -71,6 +71,54 @@ class TestGetTickerPrice:
 
 
 @pytest.mark.asyncio
+class TestGet24hTickers:
+    async def test_returns_cached_book_without_the_network(self):
+        cached = {"BTCUSDT": {"price": 1.0, "change_pct": 0.5}}
+        with patch("app.services.binance_service.Cache.get", return_value=cached), \
+             patch("app.services.binance_service.httpx.AsyncClient") as ac:
+            result = await BinanceService.get_24h_tickers(["btcusdt"])
+            ac.assert_not_called()
+        assert result == cached
+
+    async def test_parses_last_price_and_skips_bad_rows(self):
+        resp = _mock_response([
+            {"symbol": "BTCUSDT", "lastPrice": "85000.5", "priceChangePercent": "1.25"},
+            {"symbol": "ETHUSDT", "lastPrice": "bad", "priceChangePercent": "1"},
+            "nope",
+        ])
+        cm, client = _mock_async_client(response=resp)
+        with patch("app.services.binance_service.Cache.get", return_value=None), \
+             patch("app.services.binance_service.Cache.set") as cache_set, \
+             patch("app.services.binance_service.httpx.AsyncClient", return_value=cm):
+            result = await BinanceService.get_24h_tickers(["btcusdt", "ethusdt"])
+        assert result == {"BTCUSDT": {"price": 85000.5, "change_pct": 1.25}}
+        cache_set.assert_called_once()
+        _, kwargs = client.get.call_args
+        assert "BTCUSDT" in kwargs["params"]["symbols"]
+
+    async def test_returns_empty_when_the_body_is_not_a_list(self):
+        resp = _mock_response({"code": -1})
+        cm, _ = _mock_async_client(response=resp)
+        with patch("app.services.binance_service.Cache.get", return_value=None), \
+             patch("app.services.binance_service.httpx.AsyncClient", return_value=cm):
+            result = await BinanceService.get_24h_tickers(["BTCUSDT"])
+        assert result == {}
+
+    async def test_returns_empty_on_network_error(self):
+        cm, _ = _mock_async_client(raise_exc=httpx.ConnectError("no network"))
+        with patch("app.services.binance_service.Cache.get", return_value=None), \
+             patch("app.services.binance_service.httpx.AsyncClient", return_value=cm):
+            result = await BinanceService.get_24h_tickers(["BTCUSDT"])
+        assert result == {}
+
+    async def test_blank_symbols_skip_the_network(self):
+        with patch("app.services.binance_service.httpx.AsyncClient") as ac:
+            result = await BinanceService.get_24h_tickers(["  ", ""])
+            ac.assert_not_called()
+        assert result == {}
+
+
+@pytest.mark.asyncio
 class TestGetAllTickers:
     async def test_returns_list_from_api(self):
         resp = _mock_response([{"symbol": "BTCUSDT", "price": "1"}])

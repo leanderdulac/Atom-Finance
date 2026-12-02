@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -49,9 +49,9 @@ vi.mock('../contexts/ClientModeContext', async () => {
   };
 });
 
-function renderPage() {
+function renderPage(path = '/') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[path]}>
       <ReadyOperationPage />
     </MemoryRouter>,
   );
@@ -85,6 +85,12 @@ describe('ReadyOperationPage', () => {
     expect(screen.getByText('WEGE3')).toBeInTheDocument();
     expect(screen.queryByText('ABEV3')).not.toBeInTheDocument();
     expect(screen.getAllByText(/não recomendação/i).length).toBeGreaterThan(0);
+  });
+
+  it('selects the asset named in the tape link', async () => {
+    renderPage('/cliente?ticker=BTC');
+    await waitFor(() => expect(screen.getByRole('button', { name: /bitcoin/i })).toHaveAttribute('aria-pressed', 'true'));
+    expect(screen.getByRole('button', { name: /^cripto$/i })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('suggests Arrojado and a crypto book when those answers + cripto are chosen', async () => {

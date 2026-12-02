@@ -65,7 +65,10 @@ def parse_chain_summary(payload: Any) -> list[OptionQuote]:
             continue
         try:
             T, K, side = parse_instrument(str(r.get("instrument_name", "")))
-            iv = float(r.get("mark_iv"))
+            raw_iv = r.get("mark_iv")
+            if raw_iv is None:
+                continue
+            iv = float(raw_iv)
         except (ValueError, TypeError):
             continue
         if not (0 < iv <= 500):

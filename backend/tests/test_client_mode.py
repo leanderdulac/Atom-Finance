@@ -15,6 +15,8 @@ def test_allowlist_and_roles():
     assert client_may_access("/api/client/ready-operation")
     assert client_may_access("/api/capm/gbm-multi")
     assert client_may_access("/api/auth/login")
+    assert client_may_access("/api/market-data/tape")
+    assert not client_may_access("/api/market-data/quote/PETR4")
     assert not client_may_access("/api/pricing/black-scholes")
     assert not client_may_access("/api/paper-trades/operations")
     assert is_operator_role("admin")

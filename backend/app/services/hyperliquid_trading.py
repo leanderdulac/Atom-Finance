@@ -20,20 +20,32 @@ from __future__ import annotations
 import logging
 import os
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from hyperliquid.exchange import Exchange as ExchangeType
+    from hyperliquid.info import Info as InfoType
+else:
+    ExchangeType = Any
+    InfoType = Any
 
 logger = logging.getLogger(__name__)
 
+_Exchange: Any = None
+_Info: Any = None
+_constants: Any = None
 try:
-    from hyperliquid.exchange import Exchange
-    from hyperliquid.info import Info
-    from hyperliquid.utils import constants
+    from hyperliquid.exchange import Exchange as _Exchange
+    from hyperliquid.info import Info as _Info
+    from hyperliquid.utils import constants as _constants
 
     _SDK_MISSING: str | None = None
 except ImportError as exc:  # pragma: no cover - exercised when SDK absent
-    Exchange = Info = constants = None  # type: ignore[assignment]
     _SDK_MISSING = str(exc)
 
 DEFAULT_MAX_NOTIONAL_USD = 100.0
+TESTNET_API_URL = "https://api.hyperliquid-testnet.xyz"
+MAINNET_API_URL = "https://api.hyperliquid.xyz"
 
 
 def _env_bool(name: str, default: bool) -> bool:
@@ -55,8 +67,8 @@ class HLConfig:
     @property
     def base_url(self) -> str:
         if self.testnet:
-            return constants.TESTNET_API_URL
-        return constants.MAINNET_API_URL
+            return str(_constants.TESTNET_API_URL) if _constants is not None else TESTNET_API_URL
+        return str(_constants.MAINNET_API_URL) if _constants is not None else MAINNET_API_URL
 
     @property
     def network(self) -> str:
@@ -112,26 +124,26 @@ def guard_write(cfg: HLConfig, *, live: bool, notional_usd: float) -> list[str]:
     return blockers
 
 
-def info_client(cfg: HLConfig) -> Info:
-    if _SDK_MISSING is not None:
+def info_client(cfg: HLConfig) -> InfoType:
+    if _SDK_MISSING is not None or _Info is None:
         raise RuntimeError(f"hyperliquid-python-sdk ausente: {_SDK_MISSING}")
-    return Info(cfg.base_url, skip_ws=True)
+    return _Info(cfg.base_url, skip_ws=True)
 
 
-def exchange_client(cfg: HLConfig) -> Exchange:
-    if _SDK_MISSING is not None:
+def exchange_client(cfg: HLConfig) -> ExchangeType:
+    if _SDK_MISSING is not None or _Exchange is None:
         raise RuntimeError(f"hyperliquid-python-sdk ausente: {_SDK_MISSING}")
     from eth_account import Account
 
     wallet = Account.from_key(cfg.api_wallet_key)
-    return Exchange(wallet, cfg.base_url, account_address=cfg.account_address or None)
+    return _Exchange(wallet, cfg.base_url, account_address=cfg.account_address or None)
 
 
 def round_to_lot(size: float, sz_decimals: int) -> float:
     return round(max(size, 0.0), sz_decimals)
 
 
-def meta_map(info: Info) -> dict:
+def meta_map(info: InfoType) -> dict:
     """coin -> {szDecimals, maxLeverage} from universe meta."""
     universe = info.meta().get("universe", [])
     out = {}

@@ -17,6 +17,7 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ClientModeProvider, OperatorModeProvider, useOperatorMode } from './contexts/ClientModeContext';
 import { api } from './services/api';
 import DisclaimerBanner from './components/DisclaimerBanner';
+import MarketTape, { TAPE_HEIGHT } from './components/MarketTape';
 
 // Pages — lazy-loaded so each route ships its own chunk instead of one
 // multi-megabyte bundle for the whole app (30+ pages were previously eager).
@@ -176,6 +177,7 @@ function AppLayout() {
         position="fixed"
         elevation={0}
         sx={{
+          top: TAPE_HEIGHT,
           zIndex: (t) => t.zIndex.drawer + 1,
           bgcolor: 'background.paper',
           borderBottom: 1,
@@ -245,6 +247,7 @@ function AppLayout() {
           },
         }}
       >
+        <Box sx={{ height: TAPE_HEIGHT, flexShrink: 0 }} />
         <Toolbar />
         <Box sx={{ overflow: 'auto', py: 1 }}>
           {(() => {
@@ -456,8 +459,11 @@ export default function App() {
         <ClientModeProvider>
           <OperatorModeProvider>
             <BrowserRouter>
-              <AppRouter />
-              <DisclaimerBanner />
+              <MarketTape />
+              <Box sx={{ pt: `${TAPE_HEIGHT}px` }}>
+                <AppRouter />
+                <DisclaimerBanner />
+              </Box>
             </BrowserRouter>
           </OperatorModeProvider>
         </ClientModeProvider>

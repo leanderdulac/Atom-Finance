@@ -2,16 +2,6 @@
 
 All notable changes to this project are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this file starts tracking from the cleanup below rather than reconstructing prior history from commits.
 
-## [Unreleased] — beta dinâmico: filtro de Kalman (paper only)
-
-### Added
-- `app/models/kalman_beta.py`: regressão em espaço de estado (α_t, β_t) com ganho de Kalman — `kalman_beta_series` (retornos), `kalman_hedge_series` (níveis de pares), `rolling_beta_series` (janela OLS de comparação) e `dynamic_beta`. Tudo causal: estimativa em t usa só `data[:t+1]`; o resíduo devolvido é a inovação de um passo.
-- `pairs_backtest(..., hedge_method="kalman", kalman_q_beta=...)`: spread e β de entrada pelo filtro, β congelado na entrada para o PnL (mesma contabilidade de sempre). Default `expanding_ols` inalterado; método inválido levanta `ValueError`. Exposto em `POST /api/desk/pairs/backtest` (`hedge_method`, `kalman_q_beta`).
-- `CAPMAnalyzer.dynamic_beta` + `POST /api/capm/beta-dynamic`: beta final da janela × Kalman e distância média entre eles. Nada habilitado para trading ao vivo (`eligible_for_live_trading=False`).
-
-### Tests
-- `backend/tests/test_kalman_beta.py` (7 testes): causalidade das duas séries, quebra de regime cruzada antes pela Kalman e com RMSE menor, hedge em níveis recupera β≈2, backtest Kalman opt-in/paper-only, método inválido rejeitado, `dynamic_beta` em regime constante. Motivação e réplica externa em `atom-sims/kalman_beta.py` (200 sementes: cruzamento mediano 24d × 59,5d; RMSE 0,23 × 0,32; no trecho calmo a Kalman é mais ruidosa, 0,07 × 0,05).
-
 ## [Unreleased] — experiência do cliente: alertas ativos dos monitores e guia inicial
 
 ### Added
@@ -91,6 +81,11 @@ All notable changes to this project are documented here. Format loosely follows 
 
 ### Added
 - Conector de corretagem Hyperliquid (`/api/broker/hyperliquid`): status, mercados, conta, ordem e cancelamento via SDK oficial. Testnet por padrão; mainnet exige `HYPERLIQUID_LIVE_TRADING=true` + `live=true` por ordem + teto de nocional (padrão $100). Chave de API wallet (sem poder de saque), nunca a master. Doc em `docs/HYPERLIQUID-TRADING.md`.
+
+## [Unreleased] — net-net B3 descartado (registro negativo)
+
+### Added
+- As 32 variações do net-net de Graham na B3 entram no `TrialRegistry` (família `b3_graham_net_net`, status `rejected`) com Sharpe, PSR, DSR, MinTRL, CAGR bruto/líquido e datas da amostra. Evidência em `docs/NET-NET-B3.md` e `docs/reports/net-net-b3.json`. O `gate_trial` de outra família soma essas 32 ao N quando o DSR usa a contagem bruta. `eligible_for_live_trading` permanece false. O código do backtest fica no branch `cursor/b3-net-net-graham-a7b2`.
 
 ## [Unreleased] — round 37: staleness por modo (fresco vs atrasado)
 
