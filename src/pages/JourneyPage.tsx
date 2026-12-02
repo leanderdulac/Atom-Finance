@@ -49,7 +49,7 @@ export default function JourneyPage() {
 
   useEffect(() => {
     let alive = true;
-    Promise.allSettled([api.paperOperations(), api.monitorsList()]).then(([paper, mon]) => {
+    Promise.allSettled([api.clientPaperOperations(), api.monitorsList()]).then(([paper, mon]) => {
       if (!alive) return;
       const errs: string[] = [];
       if (paper.status === 'fulfilled') {

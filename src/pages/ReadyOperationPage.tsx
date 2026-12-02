@@ -172,7 +172,9 @@ export default function ReadyOperationPage() {
         && (leg.direction === 'bullish' || leg.direction === 'bearish')
         && leg.entry != null
         && leg.invalidation != null
-        && leg.target != null,
+        && leg.target != null
+        && (leg.suggested_size?.quantity ?? 1) > 0
+        && leg.suggested_size?.can_register_paper !== false,
     ),
     [result],
   );
@@ -289,7 +291,7 @@ export default function ReadyOperationPage() {
           stop: leg.invalidation,
           target: leg.target,
           horizon_days: horizonDays,
-          size: leg.suggested_size?.quantity || 1,
+          size: leg.suggested_size?.quantity ?? 1,
           vol_annual: leg.volatility?.used ?? 0.3,
           note: 'Perna da carteira mista',
         })),
@@ -300,7 +302,7 @@ export default function ReadyOperationPage() {
         setPaperMsg(
           failCount
             ? `${okCount} monitor(es) declarados para a carteira; ${failCount} falharam.`
-            : `${okCount} monitor(es) declarados para a carteira em /cliente/monitores.`,
+            : `${okCount} monitor(es) declarados para a carteira na tela de monitores.`,
         );
       } else {
         setError('Não foi possível declarar os monitores da carteira.');
@@ -633,7 +635,9 @@ export default function ReadyOperationPage() {
                             {leg.suggested_size ? ` · risco ${money(leg.suggested_size.risk_budget_brl)}` : ''}
                           </Typography>
                           {leg.ticker && leg.direction && leg.entry != null
-                            && leg.invalidation != null && leg.target != null && (
+                            && leg.invalidation != null && leg.target != null
+                            && (leg.suggested_size?.quantity ?? 1) > 0
+                            && leg.suggested_size?.can_register_paper !== false && (
                             <Button
                               size="small"
                               variant="outlined"

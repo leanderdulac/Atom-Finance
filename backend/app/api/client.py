@@ -397,3 +397,12 @@ async def simulate(request: Request, req: SimulateRequest, _owner: str = Depends
         return await asyncio.to_thread(simulate_levels, **req.model_dump())
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
+
+
+@router.get("/paper-operations")
+@limiter.limit("30/minute")
+async def client_paper_operations(request: Request, owner: str = Depends(get_current_user)):
+    """Read-only owner-scoped paper-trades feed for the client journey timeline."""
+    from app.api.paper_trades import operations
+
+    return await operations(owner=owner)

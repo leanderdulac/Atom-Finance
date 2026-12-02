@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app.api.hyperliquid import router
-from app.core.security import get_current_user
+from app.api.hyperliquid import require_operator, router
+from app.core.security import create_access_token, get_current_user, hash_password
+from app.db import database
 from app.services import hyperliquid_trading as hl
 
 
@@ -27,6 +29,7 @@ def _client(monkeypatch):
     app = FastAPI()
     app.include_router(router)
     app.dependency_overrides[get_current_user] = lambda: "alice"
+    app.dependency_overrides[require_operator] = lambda: "alice"
     return TestClient(app, raise_server_exceptions=False)
 
 
@@ -339,3 +342,27 @@ def test_cancel_exchange_failure_is_502(monkeypatch):
     monkeypatch.setattr(hl, "exchange_client", lambda cfg: BadExchange())
     resp = _client(monkeypatch).post("/cancel", json={"coin": "BTC", "oid": 1})
     assert resp.status_code == 502
+
+
+def test_mainnet_cancel_never_instantiates_exchange(monkeypatch):
+    _env(monkeypatch, HYPERLIQUID_TESTNET="false", **_KEYS)
+    monkeypatch.setattr(
+        hl, "exchange_client",
+        lambda cfg: (_ for _ in ()).throw(AssertionError("exchange_client must not be called")),
+    )
+    resp = _client(monkeypatch).post("/cancel", json={"coin": "BTC", "oid": 1})
+    assert resp.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_non_operator_blocked_even_without_client_mode(monkeypatch):
+    await database.create_user("ana", "ana@example.test", hash_password("a-secure-test-password"), role="analyst")
+    await database.create_user("mesa", "mesa@example.test", hash_password("a-secure-test-password"), role="admin")
+    monkeypatch.setenv("ATOM_CLIENT_MODE", "false")
+
+    from main import app
+    client = TestClient(app)
+    ana = {"Authorization": f"Bearer {create_access_token('ana')}"}
+    mesa = {"Authorization": f"Bearer {create_access_token('mesa')}"}
+    assert client.get("/api/broker/hyperliquid/status", headers=ana).status_code == 403
+    assert client.get("/api/broker/hyperliquid/status", headers=mesa).status_code == 200

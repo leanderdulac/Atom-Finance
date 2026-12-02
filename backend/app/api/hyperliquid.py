@@ -3,14 +3,27 @@ armed via env AND an explicit live=True call argument. Never logs keys."""
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, Request
+import asyncio
+
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import Field
 
+from app.core.client_mode import is_operator_role
 from app.core.limiter import limiter
+from app.core.security import get_current_user
+from app.db.database import get_user_by_username
 from app.models.derivatives_planner import StrictModel
 from app.services import hyperliquid_trading as hl
 
-router = APIRouter()
+
+async def require_operator(owner: str = Depends(get_current_user)) -> str:
+    user = await get_user_by_username(owner)
+    if not user or not is_operator_role(user.get("role")):
+        raise HTTPException(403, "Apenas operadores autorizados podem acessar o conector Hyperliquid.")
+    return owner
+
+
+router = APIRouter(dependencies=[Depends(require_operator)])
 
 
 class OrderRequest(StrictModel):
@@ -46,9 +59,11 @@ async def markets(request: Request):
     cfg = _cfg_or_503()
     what_broke = list(cfg.what_broke)
     try:
-        client = hl.info_client(cfg)
-        mids = client.all_mids()
-        meta = hl.meta_map(client)
+        def _read():
+            client = hl.info_client(cfg)
+            return client.all_mids(), hl.meta_map(client)
+
+        mids, meta = await asyncio.to_thread(_read)
     except Exception as exc:
         raise HTTPException(502, f"Falha ao ler /info: {exc}") from exc
     return {"network": cfg.network, "mids": mids, "meta": meta, "what_broke": what_broke}
@@ -62,9 +77,11 @@ async def account(request: Request):
         raise HTTPException(422, "HYPERLIQUID_ACCOUNT_ADDRESS ausente.")
     what_broke = list(cfg.what_broke)
     try:
-        client = hl.info_client(cfg)
-        state = client.user_state(cfg.account_address)
-        orders = client.open_orders(cfg.account_address)
+        def _read():
+            client = hl.info_client(cfg)
+            return client.user_state(cfg.account_address), client.open_orders(cfg.account_address)
+
+        state, orders = await asyncio.to_thread(_read)
     except Exception as exc:
         raise HTTPException(502, f"Falha ao ler conta: {exc}") from exc
     return {"network": cfg.network, "state": state, "open_orders": orders, "what_broke": what_broke}
@@ -76,9 +93,11 @@ async def place_order(request: Request, req: OrderRequest):
     cfg = _cfg_or_503()
     coin = req.coin.strip().upper()
     try:
-        client = hl.info_client(cfg)
-        mids = client.all_mids()
-        meta = hl.meta_map(client)
+        def _read():
+            client = hl.info_client(cfg)
+            return client.all_mids(), hl.meta_map(client)
+
+        mids, meta = await asyncio.to_thread(_read)
     except Exception as exc:
         raise HTTPException(502, f"Falha ao ler /info: {exc}") from exc
     spec = meta.get(coin)
@@ -96,16 +115,18 @@ async def place_order(request: Request, req: OrderRequest):
     if blockers:
         raise HTTPException(403, {"detail": "Ordem bloqueada.", "blockers": blockers})
     try:
-        ex = hl.exchange_client(cfg)
-        if req.price is None:
-            resp = ex.market_open(coin, req.side == "buy", size)
-        else:
+        def _send():
+            ex = hl.exchange_client(cfg)
+            if req.price is None:
+                return ex.market_open(coin, req.side == "buy", size)
             from hyperliquid.utils.signing import OrderType
 
-            resp = ex.order(
+            return ex.order(
                 coin, req.side == "buy", size, px, OrderType({"limit": {"tif": "Gtc"}}),
                 reduce_only=req.reduce_only,
             )
+
+        resp = await asyncio.to_thread(_send)
     except Exception as exc:
         raise HTTPException(502, f"Falha ao enviar ordem: {exc}") from exc
     return {
@@ -125,14 +146,14 @@ async def place_order(request: Request, req: OrderRequest):
 @limiter.limit("10/minute")
 async def cancel_order(request: Request, req: CancelRequest):
     cfg = _cfg_or_503()
-    try:
-        ex = hl.exchange_client(cfg)
-    except Exception as exc:
-        raise HTTPException(422, f"Cliente de escrita indisponível: {exc}") from exc
-    if not cfg.testnet and not (cfg.live_trading):
+    if not cfg.testnet and not cfg.live_trading:
         raise HTTPException(403, {"detail": "Cancelamento bloqueado.", "blockers": list(cfg.what_broke)})
     try:
-        resp = ex.cancel(req.coin.strip().upper(), req.oid)
+        ex = await asyncio.to_thread(hl.exchange_client, cfg)
+    except Exception as exc:
+        raise HTTPException(422, f"Cliente de escrita indisponível: {exc}") from exc
+    try:
+        resp = await asyncio.to_thread(ex.cancel, req.coin.strip().upper(), req.oid)
     except Exception as exc:
         raise HTTPException(502, f"Falha ao cancelar: {exc}") from exc
     return {"network": cfg.network, "response": resp, "what_broke": list(cfg.what_broke)}

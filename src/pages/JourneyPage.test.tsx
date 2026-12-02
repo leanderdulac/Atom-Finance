@@ -4,12 +4,12 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import JourneyPage from './JourneyPage';
 
-const paperOperations = vi.fn();
+const clientPaperOperations = vi.fn();
 const monitorsList = vi.fn();
 
 vi.mock('../services/api', () => ({
   api: {
-    paperOperations: (...a: unknown[]) => paperOperations(...a),
+    clientPaperOperations: (...a: unknown[]) => clientPaperOperations(...a),
     monitorsList: (...a: unknown[]) => monitorsList(...a),
   },
 }));
@@ -30,10 +30,10 @@ function renderPage() {
 }
 
 describe('JourneyPage', () => {
-  beforeEach(() => { paperOperations.mockReset(); monitorsList.mockReset(); });
+  beforeEach(() => { clientPaperOperations.mockReset(); monitorsList.mockReset(); });
 
   it('merges paper trades and monitors newest first with state and alerts', async () => {
-    paperOperations.mockResolvedValue({ trades: [TRADE], aggregate: { reserved_risk_brl: 100 } });
+    clientPaperOperations.mockResolvedValue({ trades: [TRADE], aggregate: { reserved_risk_brl: 100 } });
     monitorsList.mockResolvedValue({ monitors: [MONITOR] });
     renderPage();
     expect(await screen.findByText('ETHUSDT')).toBeInTheDocument();
@@ -46,7 +46,7 @@ describe('JourneyPage', () => {
   });
 
   it('still shows monitors when the paper diary fails', async () => {
-    paperOperations.mockRejectedValue(new Error('boom'));
+    clientPaperOperations.mockRejectedValue(new Error('boom'));
     monitorsList.mockResolvedValue({ monitors: [MONITOR] });
     renderPage();
     expect(await screen.findByText('ETHUSDT')).toBeInTheDocument();
@@ -54,14 +54,14 @@ describe('JourneyPage', () => {
   });
 
   it('guides the first operation when nothing exists', async () => {
-    paperOperations.mockResolvedValue({ trades: [], aggregate: { reserved_risk_brl: 0 } });
+    clientPaperOperations.mockResolvedValue({ trades: [], aggregate: { reserved_risk_brl: 0 } });
     monitorsList.mockResolvedValue({ monitors: [] });
     renderPage();
     expect(await screen.findByText(/sua jornada começa/i)).toBeInTheDocument();
   });
 
   it('deep-links from a monitor card to /cliente/monitores?id=...', async () => {
-    paperOperations.mockResolvedValue({ trades: [], aggregate: { reserved_risk_brl: 0 } });
+    clientPaperOperations.mockResolvedValue({ trades: [], aggregate: { reserved_risk_brl: 0 } });
     monitorsList.mockResolvedValue({ monitors: [MONITOR] });
     function Echo() {
       const loc = useLocation();

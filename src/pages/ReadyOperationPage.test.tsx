@@ -495,6 +495,12 @@ describe('ReadyOperationPage', () => {
           quote_currency: 'USD', volatility: { used: 0.55 },
           suggested_size: { quantity: 0.002, risk_budget_brl: 50, can_register_paper: true },
         },
+        {
+          ticker: 'ETH', label: 'Ethereum', status: 'ready', weight: 0.25,
+          direction: 'bullish', instrument: 'spot', spot: 3200, entry: 3210, invalidation: 3000, target: 3500,
+          quote_currency: 'USD', volatility: { used: 0.6 },
+          suggested_size: { quantity: 0, risk_budget_brl: 25, can_register_paper: false, paper_block: 'Sem câmbio USD/BRL.' },
+        },
       ],
       structure: { strategy: 'mixed_book', legs: [] },
       suggested_size: { quantity: 2, risk_budget_brl: 100, can_register_paper: true },
@@ -510,6 +516,7 @@ describe('ReadyOperationPage', () => {
 
     expect(await screen.findByRole('button', { name: /acompanhar petr4/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /acompanhar btc/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /acompanhar eth/i })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /declarar monitores da carteira \(2\)/i }));
 
     expect(monitorsDeclare).toHaveBeenCalledTimes(2);

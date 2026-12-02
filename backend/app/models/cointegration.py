@@ -4,13 +4,16 @@ Engle & Granger (1987) residual-based cointegration and a lagged pairs backtest.
 Hedge ratio is OLS of y on x. Stationarity of the residual is tested with ADF(1)
 against MacKinnon (2010) residual-based critical values for the bivariate case.
 The trading loop uses an expanding z-score after a warm-up so the entry threshold
-does not see the future. This is still a toy: it is not Johansen, not a Kalman
-hedge, and not a production execution model.
+does not see the future. The hedge that defines the spread is expanding OLS by
+default, or a causal Kalman filter (kalman_beta.py) when hedge_method="kalman".
+This is still a toy: it is not Johansen and not a production execution model.
 """
 
 from __future__ import annotations
 
 import numpy as np
+
+from app.models.kalman_beta import kalman_hedge_series
 
 # MacKinnon (2010) residual-based cointegration tau critical values,
 # constant, no trend, N=1 extra regressor (bivariate), T=∞.
@@ -94,7 +97,7 @@ def engle_granger(y: np.ndarray, x: np.ndarray, significance: float = 0.05) -> d
             "if the ADF t-stat is below the MacKinnon critical value."
         ),
         "what_broke": [
-            "OLS hedge ratio is estimated on the full sample; a live book needs a rolling/Kalman beta.",
+            "OLS hedge ratio here is a full-sample diagnostic; pairs_backtest defines the traded spread with a causal expanding OLS or Kalman beta.",
             "ADF has low power in short samples and is sensitive to lag choice.",
             "Bivariate EG ignores a possible third common factor — run johansen() on the panel.",
             "Cointegration can vanish after a corporate action the price series did not adjust.",
@@ -153,6 +156,8 @@ def pairs_backtest(
     commission: float = 0.0005,
     slippage: float = 0.0002,
     initial_capital: float = 100_000.0,
+    hedge_method: str = "expanding_ols",
+    kalman_q_beta: float = 1e-4,
 ) -> dict:
     """
     Dollar-neutral pairs: long the cheap leg / short the rich leg when |z| > entry,
@@ -162,10 +167,16 @@ def pairs_backtest(
     r = (Δy − β0 Δx) / (|y| + |β0||x|), with β frozen at entry. Applying a
     share-count OLS β to percent returns (r_y − β r_x) inflates ETH/SOL-like books.
 
-    The hedge ratio that *defines the z-score* is expanding: (α_t, β_t) on
-    data[:t+1]. `engle_granger` is still run on the full sample as the
-    (legitimate) cointegration hypothesis test and reported as diagnostics.
+    The hedge ratio that *defines the z-score* is causal: expanding OLS
+    (α_t, β_t) on data[:t+1] by default, or a Kalman filter
+    (hedge_method="kalman", kalman_q_beta = beta state-noise variance)
+    whose spread is the one-step prediction residual. Either way β is
+    frozen at entry for the open book. `engle_granger` is still run on
+    the full sample as the (legitimate) cointegration hypothesis test
+    and reported as diagnostics.
     """
+    if hedge_method not in ("expanding_ols", "kalman"):
+        raise ValueError("hedge_method must be 'expanding_ols' or 'kalman'")
     y = np.asarray(y, dtype=np.float64)
     x = np.asarray(x, dtype=np.float64)
     stats = engle_granger(y, x)
@@ -179,7 +190,10 @@ def pairs_backtest(
     n = len(y)
     min_est = 20
     warmup = max(min_est, min(warmup, n // 3))
-    _, beta, spread = _expanding_hedge(y, x, min_est)
+    if hedge_method == "kalman":
+        _, beta, spread = kalman_hedge_series(y, x, q_beta=kalman_q_beta, min_est=min_est)
+    else:
+        _, beta, spread = _expanding_hedge(y, x, min_est)
     spread_window: list[float] = []  # causal residuals accumulated for the expanding z
 
     position = 0  # +1 long spread (long y, short β x)
@@ -259,12 +273,19 @@ def pairs_backtest(
             "round-trip is 2×(c+s). β frozen at entry."
         ),
         "pnl_unit": "gross_two_leg_notional",
-        "hedge": "expanding_ols_frozen_at_entry",
+        "hedge": "kalman_frozen_at_entry" if hedge_method == "kalman" else "expanding_ols_frozen_at_entry",
+        "hedge_method": hedge_method,
+        "kalman_q_beta": float(kalman_q_beta) if hedge_method == "kalman" else None,
         "out_of_sample": False,
         "eligible_for_live_trading": False,
         "equity_curve_sample": [round(v, 2) for v in curve[:: max(1, len(curve) // 80)]],
         "what_broke": stats["what_broke"] + [
-            "Expanding hedge ratio is a toy OLS; a live book needs rolling/Kalman beta with a rebalance rule.",
+            (
+                "Kalman beta moves daily for the signal but the open book freezes β at entry; "
+                "a regime break mid-trade leaves the hedge stale until exit, and re-hedging daily would add turnover cost."
+                if hedge_method == "kalman"
+                else "Expanding hedge ratio is a toy OLS; the Kalman hedge (hedge_method='kalman') reacts faster to regime breaks."
+            ),
             "β shares of x vs 1 share of y ignores lot size, borrow, and dividend timing.",
             "PnL is (Δy − β0 Δx)/(|y|+|β0||x|); r_y − β r_x with share-count β inflates the book.",
             "No capacity, no halt on residual-variance jumps, no corporate-action calendar.",

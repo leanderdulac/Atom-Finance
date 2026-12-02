@@ -55,7 +55,7 @@ export default function MonitorPage() {
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const requestedId = searchParams.get('id');
   const prefill = (useLocation().state as { prefill?: MonitorPrefill } | null)?.prefill;
   const [form, setForm] = useState(prefill ? {
@@ -82,6 +82,7 @@ export default function MonitorPage() {
       setNotifications(res.notifications);
       setUnreadCount(res.unread_count);
       setSmtpConfigured(res.smtp_configured);
+      window.dispatchEvent(new Event('atom:monitor-notifications-changed'));
     } catch {
       // Notifications feed is additive; never block monitor list on failure.
     }
@@ -191,6 +192,7 @@ export default function MonitorPage() {
     try {
       await api.monitorsDelete(id);
       if (selected?.id === id) setSelected(null);
+      if (requestedId === id) setSearchParams({}, { replace: true });
       await refreshList();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao excluir.');

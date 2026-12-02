@@ -2,13 +2,28 @@
 
 All notable changes to this project are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this file starts tracking from the cleanup below rather than reconstructing prior history from commits.
 
+## [Unreleased] — beta dinâmico: filtro de Kalman (paper only)
+
+### Added
+- `app/models/kalman_beta.py`: regressão em espaço de estado (α_t, β_t) com ganho de Kalman — `kalman_beta_series` (retornos), `kalman_hedge_series` (níveis de pares), `rolling_beta_series` (janela OLS de comparação) e `dynamic_beta`. Tudo causal: estimativa em t usa só `data[:t+1]`; o resíduo devolvido é a inovação de um passo.
+- `pairs_backtest(..., hedge_method="kalman", kalman_q_beta=...)`: spread e β de entrada pelo filtro, β congelado na entrada para o PnL (mesma contabilidade de sempre). Default `expanding_ols` inalterado; método inválido levanta `ValueError`. Exposto em `POST /api/desk/pairs/backtest` (`hedge_method`, `kalman_q_beta`).
+- `CAPMAnalyzer.dynamic_beta` + `POST /api/capm/beta-dynamic`: beta final da janela × Kalman e distância média entre eles. Nada habilitado para trading ao vivo (`eligible_for_live_trading=False`).
+
+### Tests
+- `backend/tests/test_kalman_beta.py` (7 testes): causalidade das duas séries, quebra de regime cruzada antes pela Kalman e com RMSE menor, hedge em níveis recupera β≈2, backtest Kalman opt-in/paper-only, método inválido rejeitado, `dynamic_beta` em regime constante. Motivação e réplica externa em `atom-sims/kalman_beta.py` (200 sementes: cruzamento mediano 24d × 59,5d; RMSE 0,23 × 0,32; no trecho calmo a Kalman é mais ruidosa, 0,07 × 0,05).
+
 ## [Unreleased] — experiência do cliente: alertas ativos dos monitores e guia inicial
 
 ### Added
 - Alertas ativos de mudança de estado nos monitores (`d4e8b2c1a901_monitor_notifications.py`, `app/services/monitor_alerts.py`, `app/services/monitor_job.py`): transições gravam notificação in-app (`GET /api/client/monitors/notifications`, marcar lida / todas lidas) e disparam opcionalmente e-mail SMTP (`ATOM_SMTP_*`) ou webhook HTTPS validado (`GET/PUT /api/client/monitors/alert-prefs`). Loop periódico em background opt-in via `ATOM_MONITOR_JOB=1` ou `ATOM_WORKER_MONITOR=1`.
 - Sino de alertas não lidos no topo do app, painel de alertas recentes e preferências em `/cliente/monitores`.
 - Guia inicial não-bloqueante de 3 passos no primeiro acesso em `/cliente` (`src/components/ClientOnboarding.tsx`), persistido em `localStorage` e reabrível pelo botão "Guia inicial (3 passos)".
-- Carteira mista em `/cliente`: botões por perna (`Acompanhar <TICKER>`) e declaração em lote (`Declarar monitores da carteira (N)`); links de `/cliente/jornada` e dos alertas abrem diretamente o monitor selecionado via `?id=`.
+- Carteira mista em `/cliente`: botões por perna (`Acompanhar <TICKER>`) e declaração em lote (`Declarar monitores da carteira (N)`) apenas para pernas dimensionadas; links de `/cliente/jornada` e dos alertas abrem diretamente o monitor selecionado via `?id=`.
+
+### Fixed
+- `/cliente/jornada`: lê o diário paper via `GET /api/client/paper-operations` (escopado por `owner`), evitando 403 quando `ATOM_CLIENT_MODE=true`.
+- Badge de alertas no `AppBar` sincroniza após leitura/check na mesma página e remoção de monitor limpa `?id=` da URL.
+- Hyperliquid (`/api/broker/hyperliquid/*`): exige papel de operador mesmo com `ATOM_CLIENT_MODE=false`, valida trava de mainnet antes de instanciar `Exchange` no `/cancel` e executa chamadas síncronas do SDK via `asyncio.to_thread`.
 
 ## [Unreleased] — experiência do cliente: Minha jornada
 

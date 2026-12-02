@@ -60,6 +60,18 @@ class CAPMAnalyzer:
         }
 
     @staticmethod
+    def dynamic_beta(
+        asset_returns: np.ndarray,
+        market_returns: np.ndarray,
+        window: int = 120,
+        q_beta: float = 5e-4,
+    ) -> dict:
+        """Dynamic beta (rolling window vs Kalman) — see kalman_beta.py."""
+        from app.models.kalman_beta import dynamic_beta as _dynamic_beta
+
+        return _dynamic_beta(asset_returns, market_returns, window=window, q_beta=q_beta)
+
+    @staticmethod
     def expected_return(beta: float, risk_free: float = 0.05, market_premium: float = 0.06) -> dict:
         """CAPM: E[R] = rf + β × (E[Rm] - rf)."""
         er = risk_free + beta * market_premium

@@ -398,6 +398,7 @@ export const api = {
   ) => request<unknown>('/client/ready-operation', { method: 'POST', body: JSON.stringify(data), ...init }),
   clientReadyPaper: (data: { ticker: string; instrument: string; horizon: string; tickers?: string[]; weights?: number[] }) =>
     request<unknown>('/client/ready-operation/paper', { method: 'POST', body: JSON.stringify(data) }),
+  clientPaperOperations: () => request<OperationsState>('/client/paper-operations'),
   clientSimulate: (data: SimulateRequest) => request<SimulateResult>(
     '/client/simulate', { method: 'POST', body: JSON.stringify(data) }),
   oracleSpot: (ticker: string) => request<OracleSpot>(

@@ -153,10 +153,17 @@ function AppLayout() {
 
   useEffect(() => {
     let alive = true;
-    api.monitorNotifications(true)
-      .then((res) => { if (alive) setUnreadAlerts(res.unread_count || 0); })
-      .catch(() => { /* optional badge */ });
-    return () => { alive = false; };
+    const syncUnread = () => {
+      api.monitorNotifications(true)
+        .then((res) => { if (alive) setUnreadAlerts(res.unread_count || 0); })
+        .catch(() => { /* optional badge */ });
+    };
+    syncUnread();
+    window.addEventListener('atom:monitor-notifications-changed', syncUnread);
+    return () => {
+      alive = false;
+      window.removeEventListener('atom:monitor-notifications-changed', syncUnread);
+    };
   }, [location.pathname]);
 
   if (!showDesk && !location.pathname.startsWith('/cliente')) {

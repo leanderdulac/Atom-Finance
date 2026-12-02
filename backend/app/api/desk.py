@@ -128,6 +128,8 @@ class PairRequest(BaseModel):
     exit_z: float = Field(0.5, gt=0, le=2)
     commission: float = Field(0.0005, ge=0, le=0.01)
     slippage: float = Field(0.0002, ge=0, le=0.01)
+    hedge_method: str = Field("expanding_ols", pattern="^(expanding_ols|kalman)$")
+    kalman_q_beta: float = Field(1e-4, gt=0, le=0.1)
 
 
 class PairsMetaRequest(BaseModel):
@@ -362,6 +364,7 @@ async def pairs_bt(request: Request, req: PairRequest):
             pairs_backtest,
             np.array(req.y), np.array(req.x),
             req.entry_z, req.exit_z, 60, req.commission, req.slippage,
+            100_000.0, req.hedge_method, req.kalman_q_beta,
         )
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
