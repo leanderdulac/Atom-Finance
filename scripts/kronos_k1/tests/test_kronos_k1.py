@@ -370,6 +370,15 @@ def test_analysis_pipeline_rewards_a_real_signal(tmp_path, market_path, market):
     assert t["mini"]["portfolio_gross"]["n_trials"] == 4
     assert res["n_trials_dsr"] == 4 and res["n_trials_dsr_incl_baselines"] == 8
     assert (out / "RESULTS.md").exists() and res["eligible_for_live_trading"] is False
+    # every number RESULTS.md printed is in the ledger, and an altered number is not
+    from scripts.report_guard import check_report as CR
+
+    status, findings = CR.check_file(out / "RESULTS.md", out)
+    assert status == "ok" and len(findings) > 10
+    assert (out / "evidence.jsonl").exists()
+    md = (out / "RESULTS.md").read_text()
+    led = CR.load_ledger(out / "RESULTS.md", CR.declared_sources(md))
+    assert any(f.status == "missing" for f in CR.check_text(md.replace("| 0.", "| 7.", 1), led))
     assert res["table"]["post_cutoff"]["h20"]["mini"]["n_origins_used"] <= res["table"]["all"]["h20"]["mini"]["n_origins_used"]
 
 
@@ -452,7 +461,17 @@ def make_client(tmp_path, pods):
             return FakeResp(200, pods)
         return FakeResp(200, {})
 
-    return R.Runpod(str(key), opener=opener), log
+    return R.Runpod(str(key), opener=opener, registry=R.PodRegistry(tmp_path / "pods.jsonl")), log
+
+
+def approval_file(tmp_path, **kw):
+    import datetime as dt
+
+    rec = {"approver": "owner", "approved_on": dt.date.today().isoformat(), "approved_cap_usd": 1.25, "approved_hours": 5.0,
+           "estimate_usd": 1.1, "estimate_hours": 4.65, "price_per_hour_usd": 0.24, **kw}
+    p = tmp_path / "approval.json"
+    p.write_text(json.dumps(rec))
+    return p
 
 
 @pytest.mark.parametrize("name", ["ql-b1", "ql-b2", "ql-b3", "QL-B2"])
@@ -463,28 +482,30 @@ def test_client_refuses_protected_pods(tmp_path, name):
     with pytest.raises(R.ProtectedPodError):
         rp.stop("p1")
     with pytest.raises(R.ProtectedPodError):
-        rp.create_pod({"name": name}, approved_by_owner=True)
+        rp.create_pod({"name": name}, approval_file(tmp_path))
     assert all(m == "GET" for m, _ in log)  # nothing mutating was sent
 
 
 def test_client_create_needs_owner_approval_and_prefix(tmp_path):
     rp, log = make_client(tmp_path, [])
     with pytest.raises(PermissionError):
-        rp.create_pod({"name": "atom-k1-run"})
-    with pytest.raises(ValueError):
-        rp.create_pod({"name": "other"}, approved_by_owner=True)
+        rp.create_pod({"name": "atom-kronos-k1-run"})
+    with pytest.raises(PermissionError):
+        rp.create_pod({"name": "other"}, approval_file(tmp_path))
     assert log == []
-    assert rp.create_pod({"name": "atom-k1-run"}, approved_by_owner=True)[0] == 200
+    assert rp.create_pod({"name": "atom-kronos-k1-run"}, approval_file(tmp_path))[0] == 200
 
 
 def test_client_terminates_its_own_pod(tmp_path):
-    rp, log = make_client(tmp_path, [{"id": "p9", "name": "atom-k1-run"}])
+    rp, log = make_client(tmp_path, [{"id": "p9", "name": "atom-kronos-k1-run"}])
+    ap = R.ApprovalRecord.load(approval_file(tmp_path))
+    rp.registry.add("p9", "atom-kronos-k1-run", ap)
     assert rp.terminate("p9")[0] == 200
     assert ("DELETE", "https://api.runpod.io/v2/pods/p9") in log
 
 
 def test_pod_body_never_embeds_runpod_key_and_exposes_one_port():
-    body = R.k1_pod_body("atom-k1-run", "NVIDIA RTX 2000 Ada Generation", "t" * 32, "cursor/kronos-b3-k1",
+    body = R.k1_pod_body("atom-kronos-k1-run", "NVIDIA RTX 2000 Ada Generation", "t" * 32, "cursor/kronos-b3-k1",
                          "https://example.invalid/s.parquet", "a" * 64)
     assert body["ports"] == ["8000/http"] and "RUNPOD" not in json.dumps(body["env"])
     assert float(body["env"]["K1_MAX_HOURS"]) <= 4.75
