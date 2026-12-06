@@ -1,0 +1,11 @@
+# Reports written before the report guard existed. They cite checked numbers (IC, t, hit, CRPS, coverage,
+# Sharpe, DSR, VaR, CVaR, US$) but have no evidence ledger, so check_report lists them as UNCHECKED.
+# Do not add new reports here: give the report a "report-guard: sources=..." header and a ledger instead.
+# Remove an entry when its producer writes a ledger. Gaps today: pairs-eth-sol-audit-oos and pairs-meta-label-oos* (their
+# producers print no ledger), K1-PREP (a plan built on stated assumptions, not measurements) and the CPU sample of
+# K1 (no results.json was archived).
+docs/reports/kronos-b3/K1-PREP.md
+docs/reports/kronos-b3/e2e-cpu-sample/RESULTS.md
+docs/reports/pairs-eth-sol-audit-oos.md
+docs/reports/pairs-meta-label-oos-real.md
+docs/reports/pairs-meta-label-oos.md

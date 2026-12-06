@@ -1,3 +1,5 @@
+<!-- report-guard: sources=pilot/evidence.jsonl -->
+
 # Kronos K1: relatório do piloto (parcial)
 
 Pesquisa e paper. `eligible_for_live_trading` continua `false`. Nenhuma ordem foi enviada. **Este piloto foi aprovado pelo Leandro em 02/12/2026 às 10:49 BRT** ("Pode dar partida no piloto"): 24 origens × 50 nomes × 3 modelos, fp32, teto de 5 h e US$ 1,25, um único pod `atom-kronos-k1-pilot`, encerramento automático. Sem merge.
@@ -20,7 +22,7 @@ O lote planejado **não terminou no conjunto de shards que conseguimos recuperar
 
 ## 1. Máquina, preço e encerramento
 
-O catálogo `/v2/catalog/gpus` listava a RTX 2000 Ada com disponibilidade `LOW` e preço seguro de US$ 0,24/h (o preço comunitário era US$ 0,50/h e essa faixa não tinha cota). O pod foi criado na faixa segura, 1 GPU, 50 GB de disco, porta HTTP 8000, job no boot. SHA do snapshot conferido no boot: `644fd4070d90e40f88c95bb9323bc7430bb1be3d40317d2afec4682e501b0f85`. Mini usou o tokenizador `Kronos-Tokenizer-2k`.
+O catálogo `/v2/catalog/gpus` listava a RTX 2000 Ada com disponibilidade `LOW` e preço seguro de US$ 0,24/h (o preço e a cota da faixa comunitária: não encontrado no registro arquivado). O pod foi criado na faixa segura, 1 GPU, 50 GB de disco, porta HTTP 8000, job no boot. SHA do snapshot conferido no boot: `644fd4070d90e40f88c95bb9323bc7430bb1be3d40317d2afec4682e501b0f85`. Mini usou o tokenizador `Kronos-Tokenizer-2k`.
 
 Fatura do provedor (`/v2/billing/pods`, registro do dia 2/12, arquivo `pilot/billing-jweo5rlqun6703.json`):
 
@@ -32,9 +34,9 @@ Fatura do provedor (`/v2/billing/pods`, registro do dia 2/12, arquivo `pilot/bil
 | CPU | US$ 0,00 |
 | **Total** | **US$ 0,9777** |
 
-Se o faturamento ainda não tiver fechado o intervalo até as 15:17 BRT (quando a vigilância viu o pod sumir), o teto esperado seria cerca de 4,43 h × US$ 0,24 mais disco, da ordem de **US$ 1,09**, ainda abaixo de US$ 1,25. O valor postado agora é US$ 0,98.
+O faturamento do intervalo até as 15:17 BRT (quando a vigilância viu o pod sumir) não foi relido depois do dia 2/12, então o valor final, se o provedor ainda cobrar mais horas: **não encontrado**. O valor postado é US$ 0,98, abaixo do teto de US$ 1,25 (registro do teto: `pilot/approval.json`).
 
-A vigilância externa estava com teto `min(4,75 h, US$ 1,20 / 0,24) = 4,75 h` (15:36 BRT). O log contém só `cap hours 4.750` e `pod gone`. Ela não mandou terminar por teto. Nós também não derrubamos o pod. O orçamento interno era `K1_MAX_HOURS=4,25`, com 15 min reservados para a análise e 20 min de carência de serviço; esse relógio fecha com um encerramento espontâneo por volta das 15:10–15:17 BRT.
+A vigilância externa estava com teto de 4,75 h (15:36 BRT); o teto em US$ que ela recebeu: não encontrado no log. O log contém só `cap hours 4.750` e `pod gone`. Ela não mandou terminar por teto. Nós também não derrubamos o pod. O orçamento interno era `K1_MAX_HOURS=4,25`, com 15 min reservados para a análise e 20 min de carência de serviço; esse relógio fecha com um encerramento espontâneo por volta das 15:10–15:17 BRT.
 
 ## 2. Cobertura (parcial)
 
@@ -113,13 +115,15 @@ Horas de cálculo = previsões × segundos por previsão / 3600, a US$ 0,24/h de
 | 131 × 50 | 6.550 | 1,09 | 5,10 | 18,60 | 24,8 | 5,95 |
 | 24 × 50 só mini+small | 1.200 | 0,20 | 0,93 | — | 1,13 | 0,27 |
 
-O piloto completo (4,54 h de cálculo mais boot e alguma folga) é justo no teto de 5 h e fica perto de US$ 1,10–1,20 no total. O desenho completo, cerca de US$ 12 só de GPU, precisa de vários pods em sequência, cada um com teto próprio, ou do decode com cache de chaves e valores (ainda não implementado; a preparação estimou uma queda perto de 15 vezes, ainda não medida nesta GPU).
+O piloto completo (4,54 h de cálculo mais boot e alguma folga) é justo no teto de 5 h e custa US$ 1,09 só de GPU; disco e folga de parede: não encontrado. O desenho completo, cerca de US$ 12 só de GPU, precisa de vários pods em sequência, cada um com teto próprio, ou do decode com cache de chaves e valores (ainda não implementado; a preparação estimou uma queda perto de 15 vezes, ainda não medida nesta GPU).
 
 ## 6. Arquivos
 
 - `docs/reports/kronos-b3/pilot/timings.jsonl`, `status.json`: último checkpoint (12:23 BRT).
 - `docs/reports/kronos-b3/pilot/results.json`, `RESULTS.md`: saída de `scripts/kronos_k1/analyze.py` nas 7 origens comuns.
 - `docs/reports/kronos-b3/pilot/billing-jweo5rlqun6703.json`: fatura do pod, sem os outros pods da conta.
+- `docs/reports/kronos-b3/pilot/approval.json`: registro do teto aprovado (reconstruído depois da execução).
+- `docs/reports/kronos-b3/pilot/evidence.jsonl`: livro-razão de todos os números impressos por `analyze.py` e das cobranças e projeções derivadas (`python -m scripts.kronos_k1.pilot_evidence`). Este relatório é conferido contra ele por `python -m scripts.report_guard.check_report` (tolerância: meia unidade do último dígito impresso); lacunas aparecem como "não encontrado", nunca estimadas.
 - Os `.npz` das 23 previsões não entram no git (cerca de 76 KB cada); ficam no diretório de trabalho da execução.
 
 Nenhuma chave, token ou segredo foi gravado. `eligible_for_live_trading` é false em todos os artefatos.

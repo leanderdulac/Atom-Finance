@@ -1,3 +1,5 @@
+<!-- report-guard: sources=evidence.jsonl -->
+
 # Kronos K1 results (7 origins, 2015-08-31 to 2024-06-28)
 
 Paper only. `eligible_for_live_trading` is false.

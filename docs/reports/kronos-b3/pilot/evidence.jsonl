@@ -1,0 +1,538 @@
+{"key": "cost_bps_one_way", "source": "results.json", "value": 25.0}
+{"key": "embargo_sessions", "source": "results.json", "value": 0.0}
+{"key": "n_trials_dsr", "kind": "dsr", "source": "results.json", "value": 6.0}
+{"key": "n_trials_dsr_incl_baselines", "kind": "dsr", "source": "results.json", "value": 10.0}
+{"key": "origins_completed", "source": "results.json", "value": 7.0}
+{"key": "periods_per_year", "source": "results.json", "value": 12.0}
+{"key": "table.all.h20.base.coverage.0.5", "kind": "coverage", "source": "results.json", "value": 0.1}
+{"key": "table.all.h20.base.coverage.0.8", "kind": "coverage", "source": "results.json", "value": 0.17142857142857143}
+{"key": "table.all.h20.base.crps.mean", "kind": "crps", "source": "results.json", "value": 0.2261099028049381}
+{"key": "table.all.h20.base.crps.n", "source": "results.json", "value": 350.0}
+{"key": "table.all.h20.base.crps_skill_vs_rw", "kind": "crps", "source": "results.json", "value": -3.073783838890245}
+{"key": "table.all.h20.base.hit.base_rate_up", "kind": "hit", "source": "results.json", "value": 0.5085714285714286}
+{"key": "table.all.h20.base.hit.hit", "kind": "hit", "source": "results.json", "value": 0.46285714285714286}
+{"key": "table.all.h20.base.hit.n", "source": "results.json", "value": 350.0}
+{"key": "table.all.h20.base.ic.hit_origins", "source": "results.json", "value": 0.2857142857142857}
+{"key": "table.all.h20.base.ic.mean_ic", "kind": "ic", "source": "results.json", "value": -0.03341450866060709}
+{"key": "table.all.h20.base.ic.n", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.base.ic.std_ic", "kind": "ic", "source": "results.json", "value": 0.19719934355877022}
+{"key": "table.all.h20.base.ic.t_stat", "kind": "t", "source": "results.json", "value": -0.4483102149426427}
+{"key": "table.all.h20.base.ic_minus_mom.hit_origins", "source": "results.json", "value": 0.42857142857142855}
+{"key": "table.all.h20.base.ic_minus_mom.mean_ic", "kind": "ic", "source": "results.json", "value": -0.10025038586863315}
+{"key": "table.all.h20.base.ic_minus_mom.n", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.base.ic_minus_mom.std_ic", "kind": "ic", "source": "results.json", "value": 0.28204417232919543}
+{"key": "table.all.h20.base.ic_minus_mom.t_stat", "kind": "t", "source": "results.json", "value": -0.9404115236853329}
+{"key": "table.all.h20.base.ics[0]", "kind": "ic", "source": "results.json", "value": -0.17301320528211284}
+{"key": "table.all.h20.base.ics[1]", "kind": "ic", "source": "results.json", "value": 0.2504201680672269}
+{"key": "table.all.h20.base.ics[2]", "kind": "ic", "source": "results.json", "value": -0.08100840336134453}
+{"key": "table.all.h20.base.ics[3]", "kind": "ic", "source": "results.json", "value": 0.23457382953181274}
+{"key": "table.all.h20.base.ics[4]", "kind": "ic", "source": "results.json", "value": -0.24763505402160862}
+{"key": "table.all.h20.base.ics[5]", "kind": "ic", "source": "results.json", "value": -0.14016806722689074}
+{"key": "table.all.h20.base.ics[6]", "kind": "ic", "source": "results.json", "value": -0.07707082833133252}
+{"key": "table.all.h20.base.ls_gross_monthly[0]", "source": "results.json", "value": 0.03220385093097866}
+{"key": "table.all.h20.base.ls_gross_monthly[1]", "source": "results.json", "value": 0.07326776697267005}
+{"key": "table.all.h20.base.ls_gross_monthly[2]", "source": "results.json", "value": -0.06960761910784981}
+{"key": "table.all.h20.base.ls_gross_monthly[3]", "source": "results.json", "value": 0.029391526581577072}
+{"key": "table.all.h20.base.ls_gross_monthly[4]", "source": "results.json", "value": -0.023542119520706707}
+{"key": "table.all.h20.base.ls_gross_monthly[5]", "source": "results.json", "value": -0.05201738474976678}
+{"key": "table.all.h20.base.ls_gross_monthly[6]", "source": "results.json", "value": -0.050601168255403145}
+{"key": "table.all.h20.base.n_origins_used", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.base.portfolio_gross.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.base.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.base.portfolio_net.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.hist_mean.coverage.0.5", "kind": "coverage", "source": "results.json", "value": 0.5828571428571429}
+{"key": "table.all.h20.hist_mean.coverage.0.8", "kind": "coverage", "source": "results.json", "value": 0.8628571428571429}
+{"key": "table.all.h20.hist_mean.crps.mean", "kind": "crps", "source": "results.json", "value": 0.057123613907533954}
+{"key": "table.all.h20.hist_mean.crps.n", "source": "results.json", "value": 350.0}
+{"key": "table.all.h20.hist_mean.crps_skill_vs_rw", "kind": "crps", "source": "results.json", "value": -0.029186480860473152}
+{"key": "table.all.h20.hist_mean.hit.base_rate_up", "kind": "hit", "source": "results.json", "value": 0.5085714285714286}
+{"key": "table.all.h20.hist_mean.hit.hit", "kind": "hit", "source": "results.json", "value": 0.5457142857142857}
+{"key": "table.all.h20.hist_mean.hit.n", "source": "results.json", "value": 350.0}
+{"key": "table.all.h20.hist_mean.ic.hit_origins", "source": "results.json", "value": 0.5714285714285714}
+{"key": "table.all.h20.hist_mean.ic.mean_ic", "kind": "ic", "source": "results.json", "value": 0.04174241125021437}
+{"key": "table.all.h20.hist_mean.ic.n", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.hist_mean.ic.std_ic", "kind": "ic", "source": "results.json", "value": 0.11967269608592235}
+{"key": "table.all.h20.hist_mean.ic.t_stat", "kind": "t", "source": "results.json", "value": 0.922850766334858}
+{"key": "table.all.h20.hist_mean.ics[0]", "kind": "ic", "source": "results.json", "value": 0.21565426170468185}
+{"key": "table.all.h20.hist_mean.ics[1]", "kind": "ic", "source": "results.json", "value": -0.03865546218487395}
+{"key": "table.all.h20.hist_mean.ics[2]", "kind": "ic", "source": "results.json", "value": -0.1038655462184874}
+{"key": "table.all.h20.hist_mean.ics[3]", "kind": "ic", "source": "results.json", "value": -0.05623049219687875}
+{"key": "table.all.h20.hist_mean.ics[4]", "kind": "ic", "source": "results.json", "value": 0.15889555822328932}
+{"key": "table.all.h20.hist_mean.ics[5]", "kind": "ic", "source": "results.json", "value": 0.01262905162064826}
+{"key": "table.all.h20.hist_mean.ics[6]", "kind": "ic", "source": "results.json", "value": 0.10376950780312125}
+{"key": "table.all.h20.hist_mean.ls_gross_monthly[0]", "source": "results.json", "value": 0.07446977494561058}
+{"key": "table.all.h20.hist_mean.ls_gross_monthly[1]", "source": "results.json", "value": -0.07002212799794609}
+{"key": "table.all.h20.hist_mean.ls_gross_monthly[2]", "source": "results.json", "value": 0.011731677758190395}
+{"key": "table.all.h20.hist_mean.ls_gross_monthly[3]", "source": "results.json", "value": -0.05590627728591636}
+{"key": "table.all.h20.hist_mean.ls_gross_monthly[4]", "source": "results.json", "value": 0.13019501050592525}
+{"key": "table.all.h20.hist_mean.ls_gross_monthly[5]", "source": "results.json", "value": -0.004635502417834645}
+{"key": "table.all.h20.hist_mean.ls_gross_monthly[6]", "source": "results.json", "value": -0.013426758211632334}
+{"key": "table.all.h20.hist_mean.n_origins_used", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.hist_mean.portfolio_gross.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.hist_mean.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.hist_mean.portfolio_net.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.mini.coverage.0.5", "kind": "coverage", "source": "results.json", "value": 0.15428571428571428}
+{"key": "table.all.h20.mini.coverage.0.8", "kind": "coverage", "source": "results.json", "value": 0.3}
+{"key": "table.all.h20.mini.crps.mean", "kind": "crps", "source": "results.json", "value": 0.11867518965525839}
+{"key": "table.all.h20.mini.crps.n", "source": "results.json", "value": 350.0}
+{"key": "table.all.h20.mini.crps_skill_vs_rw", "kind": "crps", "source": "results.json", "value": -1.1381508005507315}
+{"key": "table.all.h20.mini.hit.base_rate_up", "kind": "hit", "source": "results.json", "value": 0.5085714285714286}
+{"key": "table.all.h20.mini.hit.hit", "kind": "hit", "source": "results.json", "value": 0.46}
+{"key": "table.all.h20.mini.hit.n", "source": "results.json", "value": 350.0}
+{"key": "table.all.h20.mini.ic.hit_origins", "source": "results.json", "value": 0.42857142857142855}
+{"key": "table.all.h20.mini.ic.mean_ic", "kind": "ic", "source": "results.json", "value": -0.06647916309380895}
+{"key": "table.all.h20.mini.ic.n", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.mini.ic.std_ic", "kind": "ic", "source": "results.json", "value": 0.2339737242987402}
+{"key": "table.all.h20.mini.ic.t_stat", "kind": "t", "source": "results.json", "value": -0.7517396812017529}
+{"key": "table.all.h20.mini.ic_minus_mom.hit_origins", "source": "results.json", "value": 0.42857142857142855}
+{"key": "table.all.h20.mini.ic_minus_mom.mean_ic", "kind": "ic", "source": "results.json", "value": -0.13331504030183502}
+{"key": "table.all.h20.mini.ic_minus_mom.n", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.mini.ic_minus_mom.std_ic", "kind": "ic", "source": "results.json", "value": 0.3204501849199845}
+{"key": "table.all.h20.mini.ic_minus_mom.t_stat", "kind": "t", "source": "results.json", "value": -1.1006966426038467}
+{"key": "table.all.h20.mini.ics[0]", "kind": "ic", "source": "results.json", "value": -0.18617046818727492}
+{"key": "table.all.h20.mini.ics[1]", "kind": "ic", "source": "results.json", "value": 0.2736614645858343}
+{"key": "table.all.h20.mini.ics[2]", "kind": "ic", "source": "results.json", "value": 0.025402160864345734}
+{"key": "table.all.h20.mini.ics[3]", "kind": "ic", "source": "results.json", "value": 0.19126050420168067}
+{"key": "table.all.h20.mini.ics[4]", "kind": "ic", "source": "results.json", "value": -0.3048739495798319}
+{"key": "table.all.h20.mini.ics[5]", "kind": "ic", "source": "results.json", "value": -0.3089075630252101}
+{"key": "table.all.h20.mini.ics[6]", "kind": "ic", "source": "results.json", "value": -0.15572629051620648}
+{"key": "table.all.h20.mini.ls_gross_monthly[0]", "source": "results.json", "value": 0.01949302023476638}
+{"key": "table.all.h20.mini.ls_gross_monthly[1]", "source": "results.json", "value": 0.10298474746437727}
+{"key": "table.all.h20.mini.ls_gross_monthly[2]", "source": "results.json", "value": -0.06748576819937738}
+{"key": "table.all.h20.mini.ls_gross_monthly[3]", "source": "results.json", "value": 0.070724919968347}
+{"key": "table.all.h20.mini.ls_gross_monthly[4]", "source": "results.json", "value": -0.025886238933439443}
+{"key": "table.all.h20.mini.ls_gross_monthly[5]", "source": "results.json", "value": -0.10034457036259464}
+{"key": "table.all.h20.mini.ls_gross_monthly[6]", "source": "results.json", "value": 0.003481545284361797}
+{"key": "table.all.h20.mini.n_origins_used", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.mini.portfolio_gross.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.mini.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.mini.portfolio_net.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.mom.hit.base_rate_up", "kind": "hit", "source": "results.json", "value": 0.5085714285714286}
+{"key": "table.all.h20.mom.hit.hit", "kind": "hit", "source": "results.json", "value": 0.5485714285714286}
+{"key": "table.all.h20.mom.hit.n", "source": "results.json", "value": 350.0}
+{"key": "table.all.h20.mom.ic.hit_origins", "source": "results.json", "value": 0.7142857142857143}
+{"key": "table.all.h20.mom.ic.mean_ic", "kind": "ic", "source": "results.json", "value": 0.06683587720802607}
+{"key": "table.all.h20.mom.ic.n", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.mom.ic.std_ic", "kind": "ic", "source": "results.json", "value": 0.12226431926111624}
+{"key": "table.all.h20.mom.ic.t_stat", "kind": "t", "source": "results.json", "value": 1.446301838655267}
+{"key": "table.all.h20.mom.ics[0]", "kind": "ic", "source": "results.json", "value": 0.18789915966386553}
+{"key": "table.all.h20.mom.ics[1]", "kind": "ic", "source": "results.json", "value": 0.05402160864345738}
+{"key": "table.all.h20.mom.ics[2]", "kind": "ic", "source": "results.json", "value": -0.10271308523409363}
+{"key": "table.all.h20.mom.ics[3]", "kind": "ic", "source": "results.json", "value": -0.055366146458583426}
+{"key": "table.all.h20.mom.ics[4]", "kind": "ic", "source": "results.json", "value": 0.22295318127250902}
+{"key": "table.all.h20.mom.ics[5]", "kind": "ic", "source": "results.json", "value": 0.02376950780312125}
+{"key": "table.all.h20.mom.ics[6]", "kind": "ic", "source": "results.json", "value": 0.13728691476590635}
+{"key": "table.all.h20.mom.ls_gross_monthly[0]", "source": "results.json", "value": 0.04249700078231417}
+{"key": "table.all.h20.mom.ls_gross_monthly[1]", "source": "results.json", "value": -0.07002212799794609}
+{"key": "table.all.h20.mom.ls_gross_monthly[2]", "source": "results.json", "value": -0.011934510475674648}
+{"key": "table.all.h20.mom.ls_gross_monthly[3]", "source": "results.json", "value": -0.05590627728591636}
+{"key": "table.all.h20.mom.ls_gross_monthly[4]", "source": "results.json", "value": 0.13019501050592525}
+{"key": "table.all.h20.mom.ls_gross_monthly[5]", "source": "results.json", "value": -0.02525845439178108}
+{"key": "table.all.h20.mom.ls_gross_monthly[6]", "source": "results.json", "value": 0.028099699819120957}
+{"key": "table.all.h20.mom.n_origins_used", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.mom.portfolio_gross.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.mom.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.mom.portfolio_net.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.rw.coverage.0.5", "kind": "coverage", "source": "results.json", "value": 0.6057142857142858}
+{"key": "table.all.h20.rw.coverage.0.8", "kind": "coverage", "source": "results.json", "value": 0.8714285714285714}
+{"key": "table.all.h20.rw.crps.mean", "kind": "crps", "source": "results.json", "value": 0.055503657471068356}
+{"key": "table.all.h20.rw.crps.n", "source": "results.json", "value": 350.0}
+{"key": "table.all.h20.rw.crps_skill_vs_rw", "kind": "crps", "source": "results.json", "value": 0.0}
+{"key": "table.all.h20.rw.hit.n", "source": "results.json", "value": 0.0}
+{"key": "table.all.h20.rw.ic.n", "source": "results.json", "value": 0.0}
+{"key": "table.all.h20.rw.ls_gross_monthly[0]", "source": "results.json", "value": 0.14633256649200277}
+{"key": "table.all.h20.rw.ls_gross_monthly[1]", "source": "results.json", "value": -0.04550929075226613}
+{"key": "table.all.h20.rw.ls_gross_monthly[2]", "source": "results.json", "value": -0.10716785301877031}
+{"key": "table.all.h20.rw.ls_gross_monthly[3]", "source": "results.json", "value": 0.02540245260832541}
+{"key": "table.all.h20.rw.ls_gross_monthly[4]", "source": "results.json", "value": -0.054561925594896726}
+{"key": "table.all.h20.rw.ls_gross_monthly[5]", "source": "results.json", "value": -0.02703282230198579}
+{"key": "table.all.h20.rw.ls_gross_monthly[6]", "source": "results.json", "value": -0.025728899864421728}
+{"key": "table.all.h20.rw.n_origins_used", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.rw.portfolio_gross.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.rw.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.rw.portfolio_net.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.small.coverage.0.5", "kind": "coverage", "source": "results.json", "value": 0.24571428571428572}
+{"key": "table.all.h20.small.coverage.0.8", "kind": "coverage", "source": "results.json", "value": 0.4342857142857143}
+{"key": "table.all.h20.small.crps.mean", "kind": "crps", "source": "results.json", "value": 0.134620203770568}
+{"key": "table.all.h20.small.crps.n", "source": "results.json", "value": 350.0}
+{"key": "table.all.h20.small.crps_skill_vs_rw", "kind": "crps", "source": "results.json", "value": -1.4254294204078288}
+{"key": "table.all.h20.small.hit.base_rate_up", "kind": "hit", "source": "results.json", "value": 0.5085714285714286}
+{"key": "table.all.h20.small.hit.hit", "kind": "hit", "source": "results.json", "value": 0.5142857142857142}
+{"key": "table.all.h20.small.hit.n", "source": "results.json", "value": 350.0}
+{"key": "table.all.h20.small.ic.hit_origins", "source": "results.json", "value": 0.5714285714285714}
+{"key": "table.all.h20.small.ic.mean_ic", "kind": "ic", "source": "results.json", "value": 0.0718024352598182}
+{"key": "table.all.h20.small.ic.n", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.small.ic.std_ic", "kind": "ic", "source": "results.json", "value": 0.21043269979824797}
+{"key": "table.all.h20.small.ic.t_stat", "kind": "t", "source": "results.json", "value": 0.902765527450958}
+{"key": "table.all.h20.small.ic_minus_mom.hit_origins", "source": "results.json", "value": 0.42857142857142855}
+{"key": "table.all.h20.small.ic_minus_mom.mean_ic", "kind": "ic", "source": "results.json", "value": 0.004966558051792126}
+{"key": "table.all.h20.small.ic_minus_mom.n", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.small.ic_minus_mom.std_ic", "kind": "ic", "source": "results.json", "value": 0.28166389977898887}
+{"key": "table.all.h20.small.ic_minus_mom.t_stat", "kind": "t", "source": "results.json", "value": 0.046652330977871505}
+{"key": "table.all.h20.small.ics[0]", "kind": "ic", "source": "results.json", "value": -0.07745498199279711}
+{"key": "table.all.h20.small.ics[1]", "kind": "ic", "source": "results.json", "value": 0.45258103241296516}
+{"key": "table.all.h20.small.ics[2]", "kind": "ic", "source": "results.json", "value": 0.06055222088835534}
+{"key": "table.all.h20.small.ics[3]", "kind": "ic", "source": "results.json", "value": 0.2076830732292917}
+{"key": "table.all.h20.small.ics[4]", "kind": "ic", "source": "results.json", "value": -0.14093637454981991}
+{"key": "table.all.h20.small.ics[5]", "kind": "ic", "source": "results.json", "value": -0.11010804321728691}
+{"key": "table.all.h20.small.ics[6]", "kind": "ic", "source": "results.json", "value": 0.11030012004801922}
+{"key": "table.all.h20.small.ls_gross_monthly[0]", "source": "results.json", "value": -0.009474221152436856}
+{"key": "table.all.h20.small.ls_gross_monthly[1]", "source": "results.json", "value": 0.1260532781227768}
+{"key": "table.all.h20.small.ls_gross_monthly[2]", "source": "results.json", "value": -0.03530552904340725}
+{"key": "table.all.h20.small.ls_gross_monthly[3]", "source": "results.json", "value": 0.007926451089523591}
+{"key": "table.all.h20.small.ls_gross_monthly[4]", "source": "results.json", "value": 0.004030260113365203}
+{"key": "table.all.h20.small.ls_gross_monthly[5]", "source": "results.json", "value": -0.06957727402628723}
+{"key": "table.all.h20.small.ls_gross_monthly[6]", "source": "results.json", "value": -0.025879730074573892}
+{"key": "table.all.h20.small.n_origins_used", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.small.portfolio_gross.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.small.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h20.small.portfolio_net.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.base.coverage.0.5", "kind": "coverage", "source": "results.json", "value": 0.15428571428571428}
+{"key": "table.all.h5.base.coverage.0.8", "kind": "coverage", "source": "results.json", "value": 0.2542857142857143}
+{"key": "table.all.h5.base.crps.mean", "kind": "crps", "source": "results.json", "value": 0.13586692946963885}
+{"key": "table.all.h5.base.crps.n", "source": "results.json", "value": 350.0}
+{"key": "table.all.h5.base.crps_skill_vs_rw", "kind": "crps", "source": "results.json", "value": -3.4958317863815074}
+{"key": "table.all.h5.base.hit.base_rate_up", "kind": "hit", "source": "results.json", "value": 0.603448275862069}
+{"key": "table.all.h5.base.hit.hit", "kind": "hit", "source": "results.json", "value": 0.4454022988505747}
+{"key": "table.all.h5.base.hit.n", "source": "results.json", "value": 348.0}
+{"key": "table.all.h5.base.ic.hit_origins", "source": "results.json", "value": 0.8571428571428571}
+{"key": "table.all.h5.base.ic.mean_ic", "kind": "ic", "source": "results.json", "value": 0.1597873435088321}
+{"key": "table.all.h5.base.ic.n", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.base.ic.std_ic", "kind": "ic", "source": "results.json", "value": 0.2800596763813134}
+{"key": "table.all.h5.base.ic.t_stat", "kind": "t", "source": "results.json", "value": 1.5095267517356477}
+{"key": "table.all.h5.base.ic_minus_mom.hit_origins", "source": "results.json", "value": 0.5714285714285714}
+{"key": "table.all.h5.base.ic_minus_mom.mean_ic", "kind": "ic", "source": "results.json", "value": 0.2453781512605042}
+{"key": "table.all.h5.base.ic_minus_mom.n", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.base.ic_minus_mom.std_ic", "kind": "ic", "source": "results.json", "value": 0.5603530068327771}
+{"key": "table.all.h5.base.ic_minus_mom.t_stat", "kind": "t", "source": "results.json", "value": 1.1585724667982806}
+{"key": "table.all.h5.base.ics[0]", "kind": "ic", "source": "results.json", "value": 0.0060984393757503004}
+{"key": "table.all.h5.base.ics[1]", "kind": "ic", "source": "results.json", "value": 0.02127250900360144}
+{"key": "table.all.h5.base.ics[2]", "kind": "ic", "source": "results.json", "value": 0.1570708283313325}
+{"key": "table.all.h5.base.ics[3]", "kind": "ic", "source": "results.json", "value": 0.6177671068427371}
+{"key": "table.all.h5.base.ics[4]", "kind": "ic", "source": "results.json", "value": -0.15841536614645857}
+{"key": "table.all.h5.base.ics[5]", "kind": "ic", "source": "results.json", "value": 0.00849939975990396}
+{"key": "table.all.h5.base.ics[6]", "kind": "ic", "source": "results.json", "value": 0.46621848739495797}
+{"key": "table.all.h5.base.ls_gross_monthly[0]", "source": "results.json", "value": -0.01884969847473319}
+{"key": "table.all.h5.base.ls_gross_monthly[1]", "source": "results.json", "value": 0.00540489371411261}
+{"key": "table.all.h5.base.ls_gross_monthly[2]", "source": "results.json", "value": -0.0005952439397420399}
+{"key": "table.all.h5.base.ls_gross_monthly[3]", "source": "results.json", "value": 0.09444568514696336}
+{"key": "table.all.h5.base.ls_gross_monthly[4]", "source": "results.json", "value": -0.012127002667267206}
+{"key": "table.all.h5.base.ls_gross_monthly[5]", "source": "results.json", "value": -0.047704043843824206}
+{"key": "table.all.h5.base.ls_gross_monthly[6]", "source": "results.json", "value": 0.06818761569740724}
+{"key": "table.all.h5.base.n_origins_used", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.base.portfolio_gross.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.base.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.base.portfolio_net.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.hist_mean.coverage.0.5", "kind": "coverage", "source": "results.json", "value": 0.5371428571428571}
+{"key": "table.all.h5.hist_mean.coverage.0.8", "kind": "coverage", "source": "results.json", "value": 0.8171428571428572}
+{"key": "table.all.h5.hist_mean.crps.mean", "kind": "crps", "source": "results.json", "value": 0.0302511544084198}
+{"key": "table.all.h5.hist_mean.crps.n", "source": "results.json", "value": 350.0}
+{"key": "table.all.h5.hist_mean.crps_skill_vs_rw", "kind": "crps", "source": "results.json", "value": -0.0010096062007538542}
+{"key": "table.all.h5.hist_mean.hit.base_rate_up", "kind": "hit", "source": "results.json", "value": 0.603448275862069}
+{"key": "table.all.h5.hist_mean.hit.hit", "kind": "hit", "source": "results.json", "value": 0.5718390804597702}
+{"key": "table.all.h5.hist_mean.hit.n", "source": "results.json", "value": 348.0}
+{"key": "table.all.h5.hist_mean.ic.hit_origins", "source": "results.json", "value": 0.5714285714285714}
+{"key": "table.all.h5.hist_mean.ic.mean_ic", "kind": "ic", "source": "results.json", "value": -0.0961961927628194}
+{"key": "table.all.h5.hist_mean.ic.n", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.hist_mean.ic.std_ic", "kind": "ic", "source": "results.json", "value": 0.286337631766741}
+{"key": "table.all.h5.hist_mean.ic.t_stat", "kind": "t", "source": "results.json", "value": -0.8888499969469043}
+{"key": "table.all.h5.hist_mean.ics[0]", "kind": "ic", "source": "results.json", "value": 0.013205282112845136}
+{"key": "table.all.h5.hist_mean.ics[1]", "kind": "ic", "source": "results.json", "value": 0.24043217286914764}
+{"key": "table.all.h5.hist_mean.ics[2]", "kind": "ic", "source": "results.json", "value": -0.27010804321728693}
+{"key": "table.all.h5.hist_mean.ics[3]", "kind": "ic", "source": "results.json", "value": -0.5152941176470588}
+{"key": "table.all.h5.hist_mean.ics[4]", "kind": "ic", "source": "results.json", "value": 0.177719087635054}
+{"key": "table.all.h5.hist_mean.ics[5]", "kind": "ic", "source": "results.json", "value": 0.037406962785114045}
+{"key": "table.all.h5.hist_mean.ics[6]", "kind": "ic", "source": "results.json", "value": -0.35673469387755097}
+{"key": "table.all.h5.hist_mean.ls_gross_monthly[0]", "source": "results.json", "value": -0.030170684940419967}
+{"key": "table.all.h5.hist_mean.ls_gross_monthly[1]", "source": "results.json", "value": -0.007775217441795677}
+{"key": "table.all.h5.hist_mean.ls_gross_monthly[2]", "source": "results.json", "value": -0.04464243292512715}
+{"key": "table.all.h5.hist_mean.ls_gross_monthly[3]", "source": "results.json", "value": -0.11429044895041475}
+{"key": "table.all.h5.hist_mean.ls_gross_monthly[4]", "source": "results.json", "value": 0.03249528520856022}
+{"key": "table.all.h5.hist_mean.ls_gross_monthly[5]", "source": "results.json", "value": 0.014167113609100989}
+{"key": "table.all.h5.hist_mean.ls_gross_monthly[6]", "source": "results.json", "value": -0.0689509475200564}
+{"key": "table.all.h5.hist_mean.n_origins_used", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.hist_mean.portfolio_gross.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.hist_mean.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.hist_mean.portfolio_net.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.mini.coverage.0.5", "kind": "coverage", "source": "results.json", "value": 0.2542857142857143}
+{"key": "table.all.h5.mini.coverage.0.8", "kind": "coverage", "source": "results.json", "value": 0.5342857142857143}
+{"key": "table.all.h5.mini.crps.mean", "kind": "crps", "source": "results.json", "value": 0.0356239613777611}
+{"key": "table.all.h5.mini.crps.n", "source": "results.json", "value": 350.0}
+{"key": "table.all.h5.mini.crps_skill_vs_rw", "kind": "crps", "source": "results.json", "value": -0.17879559466128292}
+{"key": "table.all.h5.mini.hit.base_rate_up", "kind": "hit", "source": "results.json", "value": 0.603448275862069}
+{"key": "table.all.h5.mini.hit.hit", "kind": "hit", "source": "results.json", "value": 0.47413793103448276}
+{"key": "table.all.h5.mini.hit.n", "source": "results.json", "value": 348.0}
+{"key": "table.all.h5.mini.ic.hit_origins", "source": "results.json", "value": 0.7142857142857143}
+{"key": "table.all.h5.mini.ic.mean_ic", "kind": "ic", "source": "results.json", "value": 0.08190018864688732}
+{"key": "table.all.h5.mini.ic.n", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.mini.ic.std_ic", "kind": "ic", "source": "results.json", "value": 0.22237292729414115}
+{"key": "table.all.h5.mini.ic.t_stat", "kind": "t", "source": "results.json", "value": 0.9744330576820557}
+{"key": "table.all.h5.mini.ic_minus_mom.hit_origins", "source": "results.json", "value": 0.5714285714285714}
+{"key": "table.all.h5.mini.ic_minus_mom.mean_ic", "kind": "ic", "source": "results.json", "value": 0.16749099639855938}
+{"key": "table.all.h5.mini.ic_minus_mom.n", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.mini.ic_minus_mom.std_ic", "kind": "ic", "source": "results.json", "value": 0.40633017462154175}
+{"key": "table.all.h5.mini.ic_minus_mom.t_stat", "kind": "t", "source": "results.json", "value": 1.0905897493971395}
+{"key": "table.all.h5.mini.ics[0]", "kind": "ic", "source": "results.json", "value": 0.037791116446578635}
+{"key": "table.all.h5.mini.ics[1]", "kind": "ic", "source": "results.json", "value": 0.1506362545018007}
+{"key": "table.all.h5.mini.ics[2]", "kind": "ic", "source": "results.json", "value": 0.2569507803121248}
+{"key": "table.all.h5.mini.ics[3]", "kind": "ic", "source": "results.json", "value": -0.14362545018007203}
+{"key": "table.all.h5.mini.ics[4]", "kind": "ic", "source": "results.json", "value": -0.19202881152460982}
+{"key": "table.all.h5.mini.ics[5]", "kind": "ic", "source": "results.json", "value": 0.021368547418967588}
+{"key": "table.all.h5.mini.ics[6]", "kind": "ic", "source": "results.json", "value": 0.4422088835534213}
+{"key": "table.all.h5.mini.ls_gross_monthly[0]", "source": "results.json", "value": 0.07485661050954623}
+{"key": "table.all.h5.mini.ls_gross_monthly[1]", "source": "results.json", "value": 0.03847056945265282}
+{"key": "table.all.h5.mini.ls_gross_monthly[2]", "source": "results.json", "value": -0.005627628920634842}
+{"key": "table.all.h5.mini.ls_gross_monthly[3]", "source": "results.json", "value": -0.048109283020398526}
+{"key": "table.all.h5.mini.ls_gross_monthly[4]", "source": "results.json", "value": -0.002404725912673128}
+{"key": "table.all.h5.mini.ls_gross_monthly[5]", "source": "results.json", "value": -0.006347638734535672}
+{"key": "table.all.h5.mini.ls_gross_monthly[6]", "source": "results.json", "value": 0.09551087384957242}
+{"key": "table.all.h5.mini.n_origins_used", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.mini.portfolio_gross.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.mini.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.mini.portfolio_net.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.mom.hit.base_rate_up", "kind": "hit", "source": "results.json", "value": 0.603448275862069}
+{"key": "table.all.h5.mom.hit.hit", "kind": "hit", "source": "results.json", "value": 0.5632183908045977}
+{"key": "table.all.h5.mom.hit.n", "source": "results.json", "value": 348.0}
+{"key": "table.all.h5.mom.ic.hit_origins", "source": "results.json", "value": 0.42857142857142855}
+{"key": "table.all.h5.mom.ic.mean_ic", "kind": "ic", "source": "results.json", "value": -0.08559080775167208}
+{"key": "table.all.h5.mom.ic.n", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.mom.ic.std_ic", "kind": "ic", "source": "results.json", "value": 0.2935795538105225}
+{"key": "table.all.h5.mom.ic.t_stat", "kind": "t", "source": "results.json", "value": -0.7713479664534705}
+{"key": "table.all.h5.mom.ics[0]", "kind": "ic", "source": "results.json", "value": -0.0012004801920768309}
+{"key": "table.all.h5.mom.ics[1]", "kind": "ic", "source": "results.json", "value": 0.2166146458583433}
+{"key": "table.all.h5.mom.ics[2]", "kind": "ic", "source": "results.json", "value": -0.3002641056422569}
+{"key": "table.all.h5.mom.ics[3]", "kind": "ic", "source": "results.json", "value": -0.5373829531812724}
+{"key": "table.all.h5.mom.ics[4]", "kind": "ic", "source": "results.json", "value": 0.2456182472989196}
+{"key": "table.all.h5.mom.ics[5]", "kind": "ic", "source": "results.json", "value": 0.05824729891956783}
+{"key": "table.all.h5.mom.ics[6]", "kind": "ic", "source": "results.json", "value": -0.2807683073229292}
+{"key": "table.all.h5.mom.ls_gross_monthly[0]", "source": "results.json", "value": -0.06074231028477253}
+{"key": "table.all.h5.mom.ls_gross_monthly[1]", "source": "results.json", "value": -0.007775217441795677}
+{"key": "table.all.h5.mom.ls_gross_monthly[2]", "source": "results.json", "value": -0.04730332840856115}
+{"key": "table.all.h5.mom.ls_gross_monthly[3]", "source": "results.json", "value": -0.11429044895041475}
+{"key": "table.all.h5.mom.ls_gross_monthly[4]", "source": "results.json", "value": 0.03249528520856022}
+{"key": "table.all.h5.mom.ls_gross_monthly[5]", "source": "results.json", "value": -0.0077016094974244}
+{"key": "table.all.h5.mom.ls_gross_monthly[6]", "source": "results.json", "value": -0.05431226501707544}
+{"key": "table.all.h5.mom.n_origins_used", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.mom.portfolio_gross.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.mom.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.mom.portfolio_net.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.rw.coverage.0.5", "kind": "coverage", "source": "results.json", "value": 0.5142857142857142}
+{"key": "table.all.h5.rw.coverage.0.8", "kind": "coverage", "source": "results.json", "value": 0.8114285714285714}
+{"key": "table.all.h5.rw.crps.mean", "kind": "crps", "source": "results.json", "value": 0.030220643459392425}
+{"key": "table.all.h5.rw.crps.n", "source": "results.json", "value": 350.0}
+{"key": "table.all.h5.rw.crps_skill_vs_rw", "kind": "crps", "source": "results.json", "value": 0.0}
+{"key": "table.all.h5.rw.hit.n", "source": "results.json", "value": 0.0}
+{"key": "table.all.h5.rw.ic.n", "source": "results.json", "value": 0.0}
+{"key": "table.all.h5.rw.ls_gross_monthly[0]", "source": "results.json", "value": 0.051862817201756936}
+{"key": "table.all.h5.rw.ls_gross_monthly[1]", "source": "results.json", "value": -0.018528792496651736}
+{"key": "table.all.h5.rw.ls_gross_monthly[2]", "source": "results.json", "value": -0.04890267981143264}
+{"key": "table.all.h5.rw.ls_gross_monthly[3]", "source": "results.json", "value": -0.021442782925528026}
+{"key": "table.all.h5.rw.ls_gross_monthly[4]", "source": "results.json", "value": -0.0010943681182487008}
+{"key": "table.all.h5.rw.ls_gross_monthly[5]", "source": "results.json", "value": -0.009083910446707893}
+{"key": "table.all.h5.rw.ls_gross_monthly[6]", "source": "results.json", "value": -0.009458052047758757}
+{"key": "table.all.h5.rw.n_origins_used", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.rw.portfolio_gross.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.rw.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.rw.portfolio_net.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.small.coverage.0.5", "kind": "coverage", "source": "results.json", "value": 0.32571428571428573}
+{"key": "table.all.h5.small.coverage.0.8", "kind": "coverage", "source": "results.json", "value": 0.5457142857142857}
+{"key": "table.all.h5.small.crps.mean", "kind": "crps", "source": "results.json", "value": 0.05248889216839896}
+{"key": "table.all.h5.small.crps.n", "source": "results.json", "value": 350.0}
+{"key": "table.all.h5.small.crps_skill_vs_rw", "kind": "crps", "source": "results.json", "value": -0.7368555450822365}
+{"key": "table.all.h5.small.hit.base_rate_up", "kind": "hit", "source": "results.json", "value": 0.603448275862069}
+{"key": "table.all.h5.small.hit.hit", "kind": "hit", "source": "results.json", "value": 0.5057471264367817}
+{"key": "table.all.h5.small.hit.n", "source": "results.json", "value": 348.0}
+{"key": "table.all.h5.small.ic.hit_origins", "source": "results.json", "value": 1.0}
+{"key": "table.all.h5.small.ic.mean_ic", "kind": "ic", "source": "results.json", "value": 0.13553078374206826}
+{"key": "table.all.h5.small.ic.n", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.small.ic.std_ic", "kind": "ic", "source": "results.json", "value": 0.1023336930366562}
+{"key": "table.all.h5.small.ic.t_stat", "kind": "t", "source": "results.json", "value": 3.504034088232739}
+{"key": "table.all.h5.small.ic_minus_mom.hit_origins", "source": "results.json", "value": 0.7142857142857143}
+{"key": "table.all.h5.small.ic_minus_mom.mean_ic", "kind": "ic", "source": "results.json", "value": 0.22112159149374033}
+{"key": "table.all.h5.small.ic_minus_mom.n", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.small.ic_minus_mom.std_ic", "kind": "ic", "source": "results.json", "value": 0.27831222946461937}
+{"key": "table.all.h5.small.ic_minus_mom.t_stat", "kind": "t", "source": "results.json", "value": 2.1020734220866317}
+{"key": "table.all.h5.small.ics[0]", "kind": "ic", "source": "results.json", "value": 0.09310924369747899}
+{"key": "table.all.h5.small.ics[1]", "kind": "ic", "source": "results.json", "value": 0.15447779111644658}
+{"key": "table.all.h5.small.ics[2]", "kind": "ic", "source": "results.json", "value": 0.06333733493397359}
+{"key": "table.all.h5.small.ics[3]", "kind": "ic", "source": "results.json", "value": 0.09906362545018006}
+{"key": "table.all.h5.small.ics[4]", "kind": "ic", "source": "results.json", "value": 0.3112124849939976}
+{"key": "table.all.h5.small.ics[5]", "kind": "ic", "source": "results.json", "value": 0.008115246098439374}
+{"key": "table.all.h5.small.ics[6]", "kind": "ic", "source": "results.json", "value": 0.21939975990396157}
+{"key": "table.all.h5.small.ls_gross_monthly[0]", "source": "results.json", "value": 0.07154916329623495}
+{"key": "table.all.h5.small.ls_gross_monthly[1]", "source": "results.json", "value": -0.001381132069963098}
+{"key": "table.all.h5.small.ls_gross_monthly[2]", "source": "results.json", "value": -0.004641345753213979}
+{"key": "table.all.h5.small.ls_gross_monthly[3]", "source": "results.json", "value": 0.0911784763225859}
+{"key": "table.all.h5.small.ls_gross_monthly[4]", "source": "results.json", "value": 0.043640254746529286}
+{"key": "table.all.h5.small.ls_gross_monthly[5]", "source": "results.json", "value": -0.0064665399358107}
+{"key": "table.all.h5.small.ls_gross_monthly[6]", "source": "results.json", "value": 0.017781349599921725}
+{"key": "table.all.h5.small.n_origins_used", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.small.portfolio_gross.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.small.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.all.h5.small.portfolio_net.n_obs", "source": "results.json", "value": 7.0}
+{"key": "table.post_cutoff.h20.base.ic.n", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.base.n_origins_used", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.base.portfolio_gross.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.base.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.base.portfolio_net.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.hist_mean.ic.n", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.hist_mean.n_origins_used", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.hist_mean.portfolio_gross.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.hist_mean.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.hist_mean.portfolio_net.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.mini.ic.n", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.mini.n_origins_used", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.mini.portfolio_gross.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.mini.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.mini.portfolio_net.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.mom.ic.n", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.mom.n_origins_used", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.mom.portfolio_gross.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.mom.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.mom.portfolio_net.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.rw.ic.n", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.rw.n_origins_used", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.rw.portfolio_gross.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.rw.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.rw.portfolio_net.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.small.ic.n", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.small.n_origins_used", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.small.portfolio_gross.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.small.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h20.small.portfolio_net.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.base.ic.n", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.base.n_origins_used", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.base.portfolio_gross.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.base.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.base.portfolio_net.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.hist_mean.ic.n", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.hist_mean.n_origins_used", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.hist_mean.portfolio_gross.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.hist_mean.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.hist_mean.portfolio_net.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.mini.ic.n", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.mini.n_origins_used", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.mini.portfolio_gross.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.mini.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.mini.portfolio_net.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.mom.ic.n", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.mom.n_origins_used", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.mom.portfolio_gross.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.mom.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.mom.portfolio_net.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.rw.ic.n", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.rw.n_origins_used", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.rw.portfolio_gross.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.rw.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.rw.portfolio_net.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.small.ic.n", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.small.n_origins_used", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.small.portfolio_gross.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.small.portfolio_gross_trials_incl_baselines.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.post_cutoff.h5.small.portfolio_net.n_obs", "source": "results.json", "value": 0.0}
+{"key": "table.all.h5.mini.ic.mean_ic", "kind": "ic", "line": 11, "printed": "0.082", "source": "RESULTS.md", "value": 0.08190018864688732}
+{"key": "table.all.h5.mini.ic.t_stat", "kind": "t", "line": 11, "printed": "0.97", "source": "RESULTS.md", "value": 0.9744330576820557}
+{"key": "table.all.h5.mini.hit.hit", "kind": "hit", "line": 11, "printed": "0.474", "source": "RESULTS.md", "value": 0.47413793103448276}
+{"key": "table.all.h5.mini.crps.mean", "kind": "crps", "line": 11, "printed": "0.0356", "source": "RESULTS.md", "value": 0.0356239613777611}
+{"key": "table.all.h5.mini.crps_skill_vs_rw", "kind": "crps", "line": 11, "printed": "-0.179", "source": "RESULTS.md", "value": -0.17879559466128292}
+{"key": "table.all.h5.mini.coverage.0.5", "kind": "coverage", "line": 11, "printed": "0.254", "source": "RESULTS.md", "value": 0.2542857142857143}
+{"key": "table.all.h5.mini.coverage.0.8", "kind": "coverage", "line": 11, "printed": "0.534", "source": "RESULTS.md", "value": 0.5342857142857143}
+{"key": "table.all.h5.small.ic.mean_ic", "kind": "ic", "line": 12, "printed": "0.136", "source": "RESULTS.md", "value": 0.13553078374206826}
+{"key": "table.all.h5.small.ic.t_stat", "kind": "t", "line": 12, "printed": "3.50", "source": "RESULTS.md", "value": 3.504034088232739}
+{"key": "table.all.h5.small.hit.hit", "kind": "hit", "line": 12, "printed": "0.506", "source": "RESULTS.md", "value": 0.5057471264367817}
+{"key": "table.all.h5.small.crps.mean", "kind": "crps", "line": 12, "printed": "0.0525", "source": "RESULTS.md", "value": 0.05248889216839896}
+{"key": "table.all.h5.small.crps_skill_vs_rw", "kind": "crps", "line": 12, "printed": "-0.737", "source": "RESULTS.md", "value": -0.7368555450822365}
+{"key": "table.all.h5.small.coverage.0.5", "kind": "coverage", "line": 12, "printed": "0.326", "source": "RESULTS.md", "value": 0.32571428571428573}
+{"key": "table.all.h5.small.coverage.0.8", "kind": "coverage", "line": 12, "printed": "0.546", "source": "RESULTS.md", "value": 0.5457142857142857}
+{"key": "table.all.h5.base.ic.mean_ic", "kind": "ic", "line": 13, "printed": "0.160", "source": "RESULTS.md", "value": 0.1597873435088321}
+{"key": "table.all.h5.base.ic.t_stat", "kind": "t", "line": 13, "printed": "1.51", "source": "RESULTS.md", "value": 1.5095267517356477}
+{"key": "table.all.h5.base.hit.hit", "kind": "hit", "line": 13, "printed": "0.445", "source": "RESULTS.md", "value": 0.4454022988505747}
+{"key": "table.all.h5.base.crps.mean", "kind": "crps", "line": 13, "printed": "0.1359", "source": "RESULTS.md", "value": 0.13586692946963885}
+{"key": "table.all.h5.base.crps_skill_vs_rw", "kind": "crps", "line": 13, "printed": "-3.496", "source": "RESULTS.md", "value": -3.4958317863815074}
+{"key": "table.all.h5.base.coverage.0.5", "kind": "coverage", "line": 13, "printed": "0.154", "source": "RESULTS.md", "value": 0.15428571428571428}
+{"key": "table.all.h5.base.coverage.0.8", "kind": "coverage", "line": 13, "printed": "0.254", "source": "RESULTS.md", "value": 0.2542857142857143}
+{"key": "table.all.h5.rw.crps.mean", "kind": "crps", "line": 14, "printed": "0.0302", "source": "RESULTS.md", "value": 0.030220643459392425}
+{"key": "table.all.h5.rw.crps_skill_vs_rw", "kind": "crps", "line": 14, "printed": "0.000", "source": "RESULTS.md", "value": 0.0}
+{"key": "table.all.h5.rw.coverage.0.5", "kind": "coverage", "line": 14, "printed": "0.514", "source": "RESULTS.md", "value": 0.5142857142857142}
+{"key": "table.all.h5.rw.coverage.0.8", "kind": "coverage", "line": 14, "printed": "0.811", "source": "RESULTS.md", "value": 0.8114285714285714}
+{"key": "table.all.h5.mom.ic.mean_ic", "kind": "ic", "line": 15, "printed": "-0.086", "source": "RESULTS.md", "value": -0.08559080775167208}
+{"key": "table.all.h5.mom.ic.t_stat", "kind": "t", "line": 15, "printed": "-0.77", "source": "RESULTS.md", "value": -0.7713479664534705}
+{"key": "table.all.h5.mom.hit.hit", "kind": "hit", "line": 15, "printed": "0.563", "source": "RESULTS.md", "value": 0.5632183908045977}
+{"key": "table.all.h5.hist_mean.ic.mean_ic", "kind": "ic", "line": 16, "printed": "-0.096", "source": "RESULTS.md", "value": -0.0961961927628194}
+{"key": "table.all.h5.hist_mean.ic.t_stat", "kind": "t", "line": 16, "printed": "-0.89", "source": "RESULTS.md", "value": -0.8888499969469043}
+{"key": "table.all.h5.hist_mean.hit.hit", "kind": "hit", "line": 16, "printed": "0.572", "source": "RESULTS.md", "value": 0.5718390804597702}
+{"key": "table.all.h5.hist_mean.crps.mean", "kind": "crps", "line": 16, "printed": "0.0303", "source": "RESULTS.md", "value": 0.0302511544084198}
+{"key": "table.all.h5.hist_mean.crps_skill_vs_rw", "kind": "crps", "line": 16, "printed": "-0.001", "source": "RESULTS.md", "value": -0.0010096062007538542}
+{"key": "table.all.h5.hist_mean.coverage.0.5", "kind": "coverage", "line": 16, "printed": "0.537", "source": "RESULTS.md", "value": 0.5371428571428571}
+{"key": "table.all.h5.hist_mean.coverage.0.8", "kind": "coverage", "line": 16, "printed": "0.817", "source": "RESULTS.md", "value": 0.8171428571428572}
+{"key": "table.all.h20.mini.ic.mean_ic", "kind": "ic", "line": 22, "printed": "-0.066", "source": "RESULTS.md", "value": -0.06647916309380895}
+{"key": "table.all.h20.mini.ic.t_stat", "kind": "t", "line": 22, "printed": "-0.75", "source": "RESULTS.md", "value": -0.7517396812017529}
+{"key": "table.all.h20.mini.hit.hit", "kind": "hit", "line": 22, "printed": "0.460", "source": "RESULTS.md", "value": 0.46}
+{"key": "table.all.h20.mini.crps.mean", "kind": "crps", "line": 22, "printed": "0.1187", "source": "RESULTS.md", "value": 0.11867518965525839}
+{"key": "table.all.h20.mini.crps_skill_vs_rw", "kind": "crps", "line": 22, "printed": "-1.138", "source": "RESULTS.md", "value": -1.1381508005507315}
+{"key": "table.all.h20.mini.coverage.0.5", "kind": "coverage", "line": 22, "printed": "0.154", "source": "RESULTS.md", "value": 0.15428571428571428}
+{"key": "table.all.h20.mini.coverage.0.8", "kind": "coverage", "line": 22, "printed": "0.300", "source": "RESULTS.md", "value": 0.3}
+{"key": "table.all.h20.small.ic.mean_ic", "kind": "ic", "line": 23, "printed": "0.072", "source": "RESULTS.md", "value": 0.0718024352598182}
+{"key": "table.all.h20.small.ic.t_stat", "kind": "t", "line": 23, "printed": "0.90", "source": "RESULTS.md", "value": 0.902765527450958}
+{"key": "table.all.h20.small.hit.hit", "kind": "hit", "line": 23, "printed": "0.514", "source": "RESULTS.md", "value": 0.5142857142857142}
+{"key": "table.all.h20.small.crps.mean", "kind": "crps", "line": 23, "printed": "0.1346", "source": "RESULTS.md", "value": 0.134620203770568}
+{"key": "table.all.h20.small.crps_skill_vs_rw", "kind": "crps", "line": 23, "printed": "-1.425", "source": "RESULTS.md", "value": -1.4254294204078288}
+{"key": "table.all.h20.small.coverage.0.5", "kind": "coverage", "line": 23, "printed": "0.246", "source": "RESULTS.md", "value": 0.24571428571428572}
+{"key": "table.all.h20.small.coverage.0.8", "kind": "coverage", "line": 23, "printed": "0.434", "source": "RESULTS.md", "value": 0.4342857142857143}
+{"key": "table.all.h20.base.ic.mean_ic", "kind": "ic", "line": 24, "printed": "-0.033", "source": "RESULTS.md", "value": -0.03341450866060709}
+{"key": "table.all.h20.base.ic.t_stat", "kind": "t", "line": 24, "printed": "-0.45", "source": "RESULTS.md", "value": -0.4483102149426427}
+{"key": "table.all.h20.base.hit.hit", "kind": "hit", "line": 24, "printed": "0.463", "source": "RESULTS.md", "value": 0.46285714285714286}
+{"key": "table.all.h20.base.crps.mean", "kind": "crps", "line": 24, "printed": "0.2261", "source": "RESULTS.md", "value": 0.2261099028049381}
+{"key": "table.all.h20.base.crps_skill_vs_rw", "kind": "crps", "line": 24, "printed": "-3.074", "source": "RESULTS.md", "value": -3.073783838890245}
+{"key": "table.all.h20.base.coverage.0.5", "kind": "coverage", "line": 24, "printed": "0.100", "source": "RESULTS.md", "value": 0.1}
+{"key": "table.all.h20.base.coverage.0.8", "kind": "coverage", "line": 24, "printed": "0.171", "source": "RESULTS.md", "value": 0.17142857142857143}
+{"key": "table.all.h20.rw.crps.mean", "kind": "crps", "line": 25, "printed": "0.0555", "source": "RESULTS.md", "value": 0.055503657471068356}
+{"key": "table.all.h20.rw.crps_skill_vs_rw", "kind": "crps", "line": 25, "printed": "0.000", "source": "RESULTS.md", "value": 0.0}
+{"key": "table.all.h20.rw.coverage.0.5", "kind": "coverage", "line": 25, "printed": "0.606", "source": "RESULTS.md", "value": 0.6057142857142858}
+{"key": "table.all.h20.rw.coverage.0.8", "kind": "coverage", "line": 25, "printed": "0.871", "source": "RESULTS.md", "value": 0.8714285714285714}
+{"key": "table.all.h20.mom.ic.mean_ic", "kind": "ic", "line": 26, "printed": "0.067", "source": "RESULTS.md", "value": 0.06683587720802607}
+{"key": "table.all.h20.mom.ic.t_stat", "kind": "t", "line": 26, "printed": "1.45", "source": "RESULTS.md", "value": 1.446301838655267}
+{"key": "table.all.h20.mom.hit.hit", "kind": "hit", "line": 26, "printed": "0.549", "source": "RESULTS.md", "value": 0.5485714285714286}
+{"key": "table.all.h20.hist_mean.ic.mean_ic", "kind": "ic", "line": 27, "printed": "0.042", "source": "RESULTS.md", "value": 0.04174241125021437}
+{"key": "table.all.h20.hist_mean.ic.t_stat", "kind": "t", "line": 27, "printed": "0.92", "source": "RESULTS.md", "value": 0.922850766334858}
+{"key": "table.all.h20.hist_mean.hit.hit", "kind": "hit", "line": 27, "printed": "0.546", "source": "RESULTS.md", "value": 0.5457142857142857}
+{"key": "table.all.h20.hist_mean.crps.mean", "kind": "crps", "line": 27, "printed": "0.0571", "source": "RESULTS.md", "value": 0.057123613907533954}
+{"key": "table.all.h20.hist_mean.crps_skill_vs_rw", "kind": "crps", "line": 27, "printed": "-0.029", "source": "RESULTS.md", "value": -0.029186480860473152}
+{"key": "table.all.h20.hist_mean.coverage.0.5", "kind": "coverage", "line": 27, "printed": "0.583", "source": "RESULTS.md", "value": 0.5828571428571429}
+{"key": "table.all.h20.hist_mean.coverage.0.8", "kind": "coverage", "line": 27, "printed": "0.863", "source": "RESULTS.md", "value": 0.8628571428571429}
+{"key": "timeBilledMs", "source": "billing-jweo5rlqun6703.json", "value": 14258207.0}
+{"key": "hoursBilled", "source": "billing-jweo5rlqun6703.json", "value": 3.9606130555555557}
+{"key": "gpuAmountUsd", "kind": "usd", "source": "billing-jweo5rlqun6703.json", "value": 0.950547132641077}
+{"key": "diskAmountUsd", "kind": "usd", "source": "billing-jweo5rlqun6703.json", "value": 0.027199074276722968}
+{"key": "cpuAmountUsd", "kind": "usd", "source": "billing-jweo5rlqun6703.json", "value": 0.0}
+{"key": "totalAmountUsd", "kind": "usd", "source": "billing-jweo5rlqun6703.json", "value": 0.9777462069178}
+{"key": "diskSpaceBilledGb", "source": "billing-jweo5rlqun6703.json", "value": 50.0}
+{"key": "derived.gpu_usd_per_hour", "kind": "usd", "source": "billing-jweo5rlqun6703.json (gpuAmountUsd / hoursBilled)", "value": 0.23999999982521486}
+{"key": "approved_cap_usd", "kind": "usd", "source": "approval.json", "value": 1.25}
+{"key": "approved_hours", "source": "approval.json", "value": 5.0}
+{"key": "estimate_usd", "kind": "usd", "source": "approval.json", "value": 1.1}
+{"key": "estimate_hours", "source": "approval.json", "value": 4.65}
+{"key": "price_per_hour_usd", "kind": "usd", "source": "approval.json", "value": 0.24}
+{"key": "max_pods", "source": "approval.json", "value": 1.0}
+{"key": "derived.seconds_per_forecast.base", "kind": "seconds", "source": "status.json (seconds_by_model / forecasts_by_model)", "value": 10.21920122214726}
+{"key": "derived.seconds_per_forecast.mini", "kind": "seconds", "source": "status.json (seconds_by_model / forecasts_by_model)", "value": 0.5994370156526565}
+{"key": "derived.seconds_per_forecast.small", "kind": "seconds", "source": "status.json (seconds_by_model / forecasts_by_model)", "value": 2.8044077628850936}
+{"key": "derived.projection.pilot_24x50.hours.mini", "kind": "hours", "source": "status.json (forecasts x s/forecast / 3600)", "value": 0.19981233855088548}
+{"key": "derived.projection.pilot_24x50.hours.small", "kind": "hours", "source": "status.json (forecasts x s/forecast / 3600)", "value": 0.9348025876283645}
+{"key": "derived.projection.pilot_24x50.hours.base", "kind": "hours", "source": "status.json (forecasts x s/forecast / 3600)", "value": 3.4064004073824203}
+{"key": "derived.projection.pilot_24x50.hours.total", "kind": "hours", "source": "status.json", "value": 4.5410153335616705}
+{"key": "derived.projection.pilot_24x50.usd_gpu", "kind": "usd", "source": "status.json x derived.gpu_usd_per_hour", "value": 1.0898436792610988}
+{"key": "derived.projection.full_131x100.hours.mini", "kind": "hours", "source": "status.json (forecasts x s/forecast / 3600)", "value": 2.1812846958471668}
+{"key": "derived.projection.full_131x100.hours.small", "kind": "hours", "source": "status.json (forecasts x s/forecast / 3600)", "value": 10.204928248276314}
+{"key": "derived.projection.full_131x100.hours.base", "kind": "hours", "source": "status.json (forecasts x s/forecast / 3600)", "value": 37.18653778059142}
+{"key": "derived.projection.full_131x100.hours.total", "kind": "hours", "source": "status.json", "value": 49.5727507247149}
+{"key": "derived.projection.full_131x100.usd_gpu", "kind": "usd", "source": "status.json x derived.gpu_usd_per_hour", "value": 11.897460165266995}
+{"key": "derived.projection.half_names_131x50.hours.mini", "kind": "hours", "source": "status.json (forecasts x s/forecast / 3600)", "value": 1.0906423479235834}
+{"key": "derived.projection.half_names_131x50.hours.small", "kind": "hours", "source": "status.json (forecasts x s/forecast / 3600)", "value": 5.102464124138157}
+{"key": "derived.projection.half_names_131x50.hours.base", "kind": "hours", "source": "status.json (forecasts x s/forecast / 3600)", "value": 18.59326889029571}
+{"key": "derived.projection.half_names_131x50.hours.total", "kind": "hours", "source": "status.json", "value": 24.78637536235745}
+{"key": "derived.projection.half_names_131x50.usd_gpu", "kind": "usd", "source": "status.json x derived.gpu_usd_per_hour", "value": 5.948730082633498}
+{"key": "derived.projection.pilot_24x50_mini_small.hours.mini", "kind": "hours", "source": "status.json (forecasts x s/forecast / 3600)", "value": 0.19981233855088548}
+{"key": "derived.projection.pilot_24x50_mini_small.hours.small", "kind": "hours", "source": "status.json (forecasts x s/forecast / 3600)", "value": 0.9348025876283645}
+{"key": "derived.projection.pilot_24x50_mini_small.hours.total", "kind": "hours", "source": "status.json", "value": 1.13461492617925}
+{"key": "derived.projection.pilot_24x50_mini_small.usd_gpu", "kind": "usd", "source": "status.json x derived.gpu_usd_per_hour", "value": 0.2723075820847062}

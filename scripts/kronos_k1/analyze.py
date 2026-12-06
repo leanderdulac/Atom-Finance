@@ -29,6 +29,8 @@ import pandas as pd
 from . import data as D
 from . import metrics as X
 from . import models as M
+from scripts.report_guard.ledger import Ledger
+
 from .run_forecasts import atomic_json
 
 LEVELS = (0.5, 0.8)
@@ -193,7 +195,10 @@ def analyze(args: argparse.Namespace) -> dict:
         "table": table,
     }
     atomic_json(out / "results.json", result)
-    (out / "RESULTS.md").write_text(render_md(result), encoding="utf-8")
+    ledger = Ledger()
+    ledger.flatten(result, "results.json")
+    (out / "RESULTS.md").write_text(render_md(result, ledger), encoding="utf-8")
+    ledger.write(out / "evidence.jsonl")  # every number RESULTS.md printed, with its line; see scripts/report_guard
     return result
 
 
@@ -201,8 +206,13 @@ def _f(v, nd=3):
     return "n/a" if v is None or (isinstance(v, float) and not np.isfinite(v)) else f"{v:.{nd}f}"
 
 
-def render_md(res: dict) -> str:
-    lines = [f"# Kronos K1 results ({res['origins_completed']} origins, {res['first_origin']} to {res['last_origin']})", "",
+GUARD_HEADER = "<!-- report-guard: sources=evidence.jsonl -->"
+
+
+def render_md(res: dict, ledger: Ledger | None = None) -> str:
+    """Markdown report. With ``ledger``, each printed number is recorded with its key and line in the file."""
+    lines = [GUARD_HEADER, "",
+             f"# Kronos K1 results ({res['origins_completed']} origins, {res['first_origin']} to {res['last_origin']})", "",
              "Paper only. `eligible_for_live_trading` is false.", ""]
     for sub in ("all", "post_cutoff"):
         for hk, per in res["table"].get(sub, {}).items():
@@ -212,10 +222,18 @@ def render_md(res: dict) -> str:
             for kind, r in per.items():
                 pg, pn = r["portfolio_gross"], r["portfolio_net"]
                 cov = r.get("coverage", {})
-                lines.append("| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |".format(
-                    kind, _f(r["ic"].get("mean_ic")), _f(r["ic"].get("t_stat"), 2), _f(r["hit"].get("hit")),
-                    _f(r.get("crps", {}).get("mean"), 4), _f(r.get("crps_skill_vs_rw")), _f(cov.get("0.5")),
-                    _f(cov.get("0.8")), _f(pg.get("sharpe_ann"), 2), _f(pg.get("dsr")), _f(pn.get("sharpe_ann"), 2)))
+                cells = [("ic.mean_ic", "ic", r["ic"].get("mean_ic"), 3), ("ic.t_stat", "t", r["ic"].get("t_stat"), 2),
+                         ("hit.hit", "hit", r["hit"].get("hit"), 3), ("crps.mean", "crps", r.get("crps", {}).get("mean"), 4),
+                         ("crps_skill_vs_rw", "crps", r.get("crps_skill_vs_rw"), 3),
+                         ("coverage.0.5", "coverage", cov.get("0.5"), 3), ("coverage.0.8", "coverage", cov.get("0.8"), 3),
+                         ("portfolio_gross.sharpe_ann", "sharpe", pg.get("sharpe_ann"), 2),
+                         ("portfolio_gross.dsr", "dsr", pg.get("dsr"), 3),
+                         ("portfolio_net.sharpe_ann", "sharpe", pn.get("sharpe_ann"), 2)]
+                lines.append("| {} | {} |".format(kind, " | ".join(_f(v, nd) for _, _, v, nd in cells)))
+                if ledger is not None:
+                    for key, k, v, nd in cells:
+                        if v is not None and not (isinstance(v, float) and not np.isfinite(v)):
+                            ledger.add(f"table.{sub}.{hk}.{kind}.{key}", v, k, "RESULTS.md", len(lines), _f(v, nd))
             lines.append("")
     lines += ["Caveats:", *[f"- {c}" for c in res["caveats"]], ""]
     return "\n".join(lines)
