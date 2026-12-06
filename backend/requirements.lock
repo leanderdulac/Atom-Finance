@@ -95,8 +95,9 @@ fastapi==0.141.1
     # via
     #   -r requirements.txt
     #   sentry-sdk
-filelock==4.2.9
+filelock==4.3.3
     # via
+    #   -r requirements.txt
     #   huggingface-hub
     #   torch
 fsspec==2026.7.0

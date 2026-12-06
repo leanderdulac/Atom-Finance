@@ -39,6 +39,7 @@ google-genai>=1.0.0
 openpyxl>=3.1.5
 
 # Utilities
+filelock>=4.3.0  # transitive of huggingface-hub and torch; 4.2.9 has advisories fixed in 4.3.0
 python-dotenv>=1.2.2,<2
 httpx~=0.27.2
 redis~=5.1.1
