@@ -342,7 +342,19 @@ def test_parsers_keep_preferred_shares_and_the_trade_count():
     assert parsed["trades"] == 226
 
 
-def _cotahist_line(day: str, ticker: str, close_cents: int, qty: int = 1000) -> str:
+def test_bova11_prints_under_bdi_14_and_other_funds_do_not():
+    # B3 quotes fund shares (ESPECI CI) under BDI 14, not BDI 02, so the
+    # paper-forward session calendar reads BOVA11 from BDI 14 rows.
+    bova = parse_cotahist_print(_cotahist_line("20261123", "BOVA11", 12345, bdi="14"))
+    assert bova is not None
+    assert bova["ticker"] == "BOVA11"
+    assert bova["close"] == pytest.approx(123.45)
+    assert parse_cotahist_print(_cotahist_line("20261123", "BOVA11", 12345)) is not None
+    assert parse_cotahist_print(_cotahist_line("20261123", "ABCB4", 12345, bdi="14")) is None
+    assert parse_cotahist_print(_cotahist_line("20261123", "BOVA11", 12345, bdi="12")) is None
+
+
+def _cotahist_line(day: str, ticker: str, close_cents: int, qty: int = 1000, bdi: str = "02") -> str:
     raw = [" "] * 245
 
     def put(start: int, value: str) -> None:
@@ -351,7 +363,7 @@ def _cotahist_line(day: str, ticker: str, close_cents: int, qty: int = 1000) -> 
 
     put(0, "01")
     put(2, day)
-    put(10, "02")
+    put(10, bdi)
     put(12, f"{ticker:<12}")
     put(24, "010")
     put(108, f"{close_cents:013d}")

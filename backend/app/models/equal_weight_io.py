@@ -146,11 +146,17 @@ def load_listings(cache: Path) -> list[Listing]:
 
 
 def parse_cotahist_print(line: str) -> dict[str, Any] | None:
-    """One standard-lot cash print, including the trade count (TOTNEG)."""
+    """One standard-lot cash print, including the trade count (TOTNEG).
+
+    BOVA11 is an ETF: B3 quotes fund shares (ESPECI CI) under BDI 14, not
+    under the standard-lot BDI 02, so a BDI 14 cash print is accepted for
+    BOVA11 only. Every other ticker still needs BDI 02.
+    """
     raw = line.rstrip("\r\n")
     if len(raw) < 245 or raw[0:2] != "01":
         return None
-    if raw[10:12] != "02" or raw[24:27] != "010":
+    bdi = raw[10:12]
+    if bdi not in ("02", "14") or raw[24:27] != "010":
         return None
     try:
         ordinal = datetime.strptime(raw[2:10], "%Y%m%d").date().toordinal()
@@ -165,6 +171,8 @@ def parse_cotahist_print(line: str) -> dict[str, Any] | None:
         return None
     ticker = raw[12:24].strip().upper()
     if not ticker or close <= 0:
+        return None
+    if bdi == "14" and ticker != "BOVA11":
         return None
     return {
         "date": ordinal,
