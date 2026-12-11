@@ -1,0 +1,99 @@
+{
+  "month": "2026-12",
+  "eligible_for_live_trading": false,
+  "last_session": "2026-12-10",
+  "returns": {
+    "A": -0.0209162847,
+    "B": -0.0955252389,
+    "combined_90_10": -0.0289685885,
+    "cdi_gross": 0.0040702697,
+    "ibovespa_total_return": -0.0716688721
+  },
+  "since_inception": {
+    "A": 0.0052968124,
+    "B": 0.0112118011,
+    "combined_90_10": 0.0058883112,
+    "cdi_gross": 0.0066225969,
+    "ibovespa_total_return": 0.0046724435,
+    "excess_A_over_cdi": -0.0013257845,
+    "excess_B_over_cdi": 0.0045892042,
+    "excess_combined_over_cdi": -0.0007342857
+  },
+  "drawdown": {
+    "A": -0.0209162847,
+    "B": -0.0955252389,
+    "combined_90_10": -0.0289685885,
+    "ibovespa": -0.0716688721
+  },
+  "sharpe_monthly": {
+    "A": null,
+    "B": null,
+    "combined_90_10": null,
+    "definition": "sqrt(12) * mean(monthly simple return) / sample std, same as the equal-weight study"
+  },
+  "volatility_and_cagr": {
+    "A_cagr": null,
+    "B_cagr": null,
+    "combined_cagr": null
+  },
+  "turnover_and_costs": {
+    "b_one_way_target_turnover_since_open": 0.0,
+    "b_traded_notional_in_month": 0.0,
+    "a_fee": 149.9250369362,
+    "a_half_spread": 0.0,
+    "a_slippage": 10.7393100502,
+    "a_fills_capped": 0.0,
+    "b_fee": 49.9750124473,
+    "b_half_spread": 528.0778016933,
+    "b_slippage": 26.2208839965,
+    "b_fills": 47.0,
+    "b_fills_capped": 0.0,
+    "b_dividend_gross": 31.1973544643,
+    "b_dividend_withheld": 4.6796031697,
+    "b_dividend_net": 26.5177512947,
+    "bova_admin_fee_charged": 0.0,
+    "bova_admin_fee_embedded_informational": 14.4039270055
+  },
+  "tax": {
+    "ir_gross_brl": 266.9079739158,
+    "ir_paid_brl": 266.9079739158,
+    "ir_provision_brl": 915.2549344648,
+    "equity_a_after_provision": 1004381.5574345014,
+    "come_cotas_paid": 266.9079739158,
+    "cdi_complementary_paid": 0.0,
+    "bova_ir_gross": 0.0,
+    "bova_ir_paid": 0.0
+  },
+  "tracking_b_vs_backtest": {
+    "n_months": 2,
+    "oos_cagr": 0.446,
+    "full_sample_cagr": 0.384,
+    "reference_sharpe": 0.73,
+    "reference_max_drawdown": -0.613,
+    "monthly_mean_oos": 0.0312105743,
+    "monthly_mean_full": 0.0274515244,
+    "monthly_vol": 0.1302669453,
+    "eligible_for_live_trading": false,
+    "realized_monthly_mean": 0.0112423659,
+    "z_oos": -0.2167803286,
+    "z_full": -0.1759710555,
+    "mean_interval_95": [
+      -0.1493302009,
+      0.2117513495
+    ],
+    "realized_cumulative": 0.0112118011,
+    "expected_cumulative_oos": 0.0633952486,
+    "cumulative_interval_95": [
+      -0.2588962844,
+      0.5258450754
+    ],
+    "outside_95": false,
+    "preliminary": true
+  },
+  "flags": {
+    "b_drawdown_beyond_backtest": false,
+    "a_drawdown_beyond_25pct": false,
+    "b_cap_hit_fraction_above_5pct": false,
+    "tracking_outside_95": false
+  }
+}

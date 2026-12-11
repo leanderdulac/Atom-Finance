@@ -1,11 +1,11 @@
 {
-  "ledger_head": "0289f5ace6719a169772ffc23337bd648145fa0409bed17466b4a74f01295ad4",
+  "ledger_head": "f5e5cae04d508e45fa1aade7710a0078c9e8edf1766d1f28a9d82b26d3b053ee",
   "eligible_for_live_trading": false,
   "snapshot": {
     "version": 1,
     "eligible_for_live_trading": false,
-    "last_session": null,
-    "pending_inception": true,
+    "last_session": "2026-12-10",
+    "pending_inception": false,
     "pending_a_rebalance": false,
     "annual_reviews_done": [],
     "frozen_b_targets": [
@@ -575,54 +575,771 @@
       }
     ],
     "a": {
-      "idle_cash": 1000000.0,
+      "idle_cash": 0.0,
       "cdi": {
-        "cota": 1.0,
-        "lots": []
+        "cota": 1.0066225969,
+        "lots": [
+          {
+            "opened": "2026-11-23",
+            "principal": 700000.0010905927,
+            "units": 699733.7698712981,
+            "withheld": 266.9079739158,
+            "taxed_nav": 701512.4796094492
+          }
+        ]
       },
-      "bova_shares": 0.0,
-      "bova_cost": 0.0,
+      "bova_shares": 1846.8699387892,
+      "bova_cost": 299999.9989094073,
       "bova_loss_carry": 0.0,
-      "come_cotas_paid": 0.0,
+      "come_cotas_paid": 266.9079739158,
       "cdi_statutory_realized": 0.0,
       "cdi_complementary_paid": 0.0,
       "bova_ir_gross": 0.0,
       "bova_ir_paid": 0.0,
       "bova_fee_charged": 0.0,
       "costs": {
-        "fee": 0.0,
+        "fee": 149.9250369362,
         "half_spread": 0.0,
-        "slippage": 0.0,
-        "n": 0.0,
+        "slippage": 10.7393100502,
+        "n": 1.0,
         "n_capped": 0.0,
-        "notional": 0.0
-      }
+        "notional": 299839.3345624209
+      },
+      "bova_fee_embedded": 14.4039270055
     },
     "b": {
-      "net_cash": 100000.0,
-      "gross_cash": 100000.0,
-      "net_positions": [],
-      "gross_positions": [],
-      "dividend_gross": 0.0,
-      "dividend_withheld": 0.0,
-      "dividend_net": 0.0,
+      "net_cash": 26.5178441664,
+      "gross_cash": 630.7915423036,
+      "net_positions": [
+        {
+          "ticker": "ALLD3",
+          "cnpj": "20.247.322/0001-47",
+          "shares": 318.0358108323,
+          "entry_px": 6.69,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "ALPK3",
+          "cnpj": "60.537.263/0001-66",
+          "shares": 622.122682593,
+          "entry_px": 3.42,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "AMER3",
+          "cnpj": "00.776.574/0001-56",
+          "shares": 534.5878327809,
+          "entry_px": 3.98,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "AMOB3",
+          "cnpj": "35.654.688/0001-08",
+          "shares": 234.8410126344,
+          "entry_px": 9.06,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "ANIM3",
+          "cnpj": "09.288.252/0001-32",
+          "shares": 905.3870529651,
+          "entry_px": 2.35,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "ARML3",
+          "cnpj": "00.242.184/0001-04",
+          "shares": 531.914893617,
+          "entry_px": 4.0,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "AZEV3",
+          "cnpj": "61.351.532/0001-68",
+          "shares": 178.0468263153,
+          "entry_px": 11.95,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "AZTE3",
+          "cnpj": "52.017.473/0001-03",
+          "shares": 3487.9665155215,
+          "entry_px": 0.61,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "BIOM3",
+          "cnpj": "04.752.991/0001-10",
+          "shares": 373.2736095558,
+          "entry_px": 5.7,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "CAMB3",
+          "cnpj": "61.088.894/0001-08",
+          "shares": 311.9735446434,
+          "entry_px": 6.82,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "CASH3",
+          "cnpj": "14.110.585/0001-07",
+          "shares": 562.8729032984,
+          "entry_px": 3.78,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "CSED3",
+          "cnpj": "62.984.091/0001-02",
+          "shares": 640.8613176109,
+          "entry_px": 3.32,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "CSUD3",
+          "cnpj": "01.896.779/0001-38",
+          "shares": 153.6216299255,
+          "entry_px": 13.85,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "CVCB3",
+          "cnpj": "10.760.260/0001-19",
+          "shares": 2955.0827423168,
+          "entry_px": 0.72,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "DMVF3",
+          "cnpj": "12.108.897/0001-50",
+          "shares": 480.2843283224,
+          "entry_px": 4.43,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "DOTZ3",
+          "cnpj": "18.174.270/0001-84",
+          "shares": 360.620266859,
+          "entry_px": 5.9,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "ENJU3",
+          "cnpj": "16.922.038/0001-51",
+          "shares": 339.881721161,
+          "entry_px": 6.26,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "ESPA3",
+          "cnpj": "26.659.061/0001-59",
+          "shares": 459.5377050687,
+          "entry_px": 4.63,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "ETER3",
+          "cnpj": "61.092.037/0001-81",
+          "shares": 688.5629690835,
+          "entry_px": 3.09,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "EVEN3",
+          "cnpj": "43.470.988/0001-65",
+          "shares": 602.7364233621,
+          "entry_px": 3.53,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "GFSA3",
+          "cnpj": "01.545.826/0001-07",
+          "shares": 10131.7122593718,
+          "entry_px": 0.21,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "HBOR3",
+          "cnpj": "49.263.189/0001-02",
+          "shares": 2338.0874444704,
+          "entry_px": 0.91,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "HBRE3",
+          "cnpj": "14.785.152/0001-51",
+          "shares": 1743.9832577607,
+          "entry_px": 1.22,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "JALL3",
+          "cnpj": "02.635.522/0001-95",
+          "shares": 985.0275807723,
+          "entry_px": 2.16,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "KEPL3",
+          "cnpj": "91.983.056/0001-69",
+          "shares": 322.8618474155,
+          "entry_px": 6.59,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "LAND3",
+          "cnpj": "40.337.136/0001-06",
+          "shares": 231.2673450509,
+          "entry_px": 9.2,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "LJQQ3",
+          "cnpj": "96.418.264/0218-02",
+          "shares": 2065.6889072506,
+          "entry_px": 1.03,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "LPSB3",
+          "cnpj": "08.078.847/0001-09",
+          "shares": 2171.0811984368,
+          "entry_px": 0.98,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "MELK3",
+          "cnpj": "12.181.987/0001-77",
+          "shares": 1042.9703796412,
+          "entry_px": 2.04,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "MTRE3",
+          "cnpj": "07.882.930/0001-65",
+          "shares": 706.8636460027,
+          "entry_px": 3.01,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "PFRM3",
+          "cnpj": "45.453.214/0001-51",
+          "shares": 301.7956843217,
+          "entry_px": 7.05,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "PLPL3",
+          "cnpj": "24.230.275/0001-80",
+          "shares": 510.2301137813,
+          "entry_px": 4.17,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "POSI3",
+          "cnpj": "81.243.735/0001-48",
+          "shares": 629.4850812036,
+          "entry_px": 3.38,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "PRNR3",
+          "cnpj": "18.593.815/0001-97",
+          "shares": 170.8963513629,
+          "entry_px": 12.45,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "PTBL3",
+          "cnpj": "83.475.913/0001-91",
+          "shares": 1636.6612111293,
+          "entry_px": 1.3,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "ROMI3",
+          "cnpj": "56.720.428/0001-63",
+          "shares": 386.1451133336,
+          "entry_px": 5.51,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "SBFG3",
+          "cnpj": "13.217.485/0001-11",
+          "shares": 549.7828357799,
+          "entry_px": 3.87,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "SCAR3",
+          "cnpj": "29.780.061/0001-09",
+          "shares": 191.8538840819,
+          "entry_px": 11.09,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "SOJA3",
+          "cnpj": "10.807.374/0001-77",
+          "shares": 418.0077749446,
+          "entry_px": 5.09,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "SYNE3",
+          "cnpj": "08.801.621/0001-86",
+          "shares": 788.0220646178,
+          "entry_px": 2.7,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "TASA4",
+          "cnpj": "92.781.335/0001-02",
+          "shares": 465.5710228595,
+          "entry_px": 4.57,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "TECN3",
+          "cnpj": "09.295.063/0001-97",
+          "shares": 258.524857165,
+          "entry_px": 8.23,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "TPIS3",
+          "cnpj": "03.014.553/0001-91",
+          "shares": 177.8979577314,
+          "entry_px": 11.96,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "TRIS3",
+          "cnpj": "08.811.643/0001-27",
+          "shares": 498.2809307888,
+          "entry_px": 4.27,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "VITT3",
+          "cnpj": "45.365.558/0001-09",
+          "shares": 840.9721638214,
+          "entry_px": 2.53,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "VLID3",
+          "cnpj": "33.113.309/0001-47",
+          "shares": 144.150377674,
+          "entry_px": 14.76,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "VVEO3",
+          "cnpj": "12.420.164/0001-57",
+          "shares": 3046.7715669186,
+          "entry_px": 0.5,
+          "entry_ord": 739943
+        }
+      ],
+      "gross_positions": [
+        {
+          "ticker": "ALLD3",
+          "cnpj": "20.247.322/0001-47",
+          "shares": 318.0358108323,
+          "entry_px": 6.69,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "ALPK3",
+          "cnpj": "60.537.263/0001-66",
+          "shares": 622.122682593,
+          "entry_px": 3.42,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "AMER3",
+          "cnpj": "00.776.574/0001-56",
+          "shares": 534.5878327809,
+          "entry_px": 3.98,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "AMOB3",
+          "cnpj": "35.654.688/0001-08",
+          "shares": 234.8410126344,
+          "entry_px": 9.06,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "ANIM3",
+          "cnpj": "09.288.252/0001-32",
+          "shares": 905.3870529651,
+          "entry_px": 2.35,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "ARML3",
+          "cnpj": "00.242.184/0001-04",
+          "shares": 531.914893617,
+          "entry_px": 4.0,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "AZEV3",
+          "cnpj": "61.351.532/0001-68",
+          "shares": 178.0468263153,
+          "entry_px": 11.95,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "AZTE3",
+          "cnpj": "52.017.473/0001-03",
+          "shares": 3487.9665155215,
+          "entry_px": 0.61,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "BIOM3",
+          "cnpj": "04.752.991/0001-10",
+          "shares": 373.2736095558,
+          "entry_px": 5.7,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "CAMB3",
+          "cnpj": "61.088.894/0001-08",
+          "shares": 311.9735446434,
+          "entry_px": 6.82,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "CASH3",
+          "cnpj": "14.110.585/0001-07",
+          "shares": 562.8729032984,
+          "entry_px": 3.78,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "CSED3",
+          "cnpj": "62.984.091/0001-02",
+          "shares": 640.8613176109,
+          "entry_px": 3.32,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "CSUD3",
+          "cnpj": "01.896.779/0001-38",
+          "shares": 153.6216299255,
+          "entry_px": 13.85,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "CVCB3",
+          "cnpj": "10.760.260/0001-19",
+          "shares": 2955.0827423168,
+          "entry_px": 0.72,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "DMVF3",
+          "cnpj": "12.108.897/0001-50",
+          "shares": 480.2843283224,
+          "entry_px": 4.43,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "DOTZ3",
+          "cnpj": "18.174.270/0001-84",
+          "shares": 360.620266859,
+          "entry_px": 5.9,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "ENJU3",
+          "cnpj": "16.922.038/0001-51",
+          "shares": 339.881721161,
+          "entry_px": 6.26,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "ESPA3",
+          "cnpj": "26.659.061/0001-59",
+          "shares": 459.5377050687,
+          "entry_px": 4.63,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "ETER3",
+          "cnpj": "61.092.037/0001-81",
+          "shares": 688.5629690835,
+          "entry_px": 3.09,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "EVEN3",
+          "cnpj": "43.470.988/0001-65",
+          "shares": 602.7364233621,
+          "entry_px": 3.53,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "GFSA3",
+          "cnpj": "01.545.826/0001-07",
+          "shares": 10131.7122593718,
+          "entry_px": 0.21,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "HBOR3",
+          "cnpj": "49.263.189/0001-02",
+          "shares": 2338.0874444704,
+          "entry_px": 0.91,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "HBRE3",
+          "cnpj": "14.785.152/0001-51",
+          "shares": 1743.9832577607,
+          "entry_px": 1.22,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "JALL3",
+          "cnpj": "02.635.522/0001-95",
+          "shares": 985.0275807723,
+          "entry_px": 2.16,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "KEPL3",
+          "cnpj": "91.983.056/0001-69",
+          "shares": 322.8618474155,
+          "entry_px": 6.59,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "LAND3",
+          "cnpj": "40.337.136/0001-06",
+          "shares": 231.2673450509,
+          "entry_px": 9.2,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "LJQQ3",
+          "cnpj": "96.418.264/0218-02",
+          "shares": 2065.6889072506,
+          "entry_px": 1.03,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "LPSB3",
+          "cnpj": "08.078.847/0001-09",
+          "shares": 2171.0811984368,
+          "entry_px": 0.98,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "MELK3",
+          "cnpj": "12.181.987/0001-77",
+          "shares": 1042.9703796412,
+          "entry_px": 2.04,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "MTRE3",
+          "cnpj": "07.882.930/0001-65",
+          "shares": 706.8636460027,
+          "entry_px": 3.01,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "PFRM3",
+          "cnpj": "45.453.214/0001-51",
+          "shares": 301.7956843217,
+          "entry_px": 7.05,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "PLPL3",
+          "cnpj": "24.230.275/0001-80",
+          "shares": 510.2301137813,
+          "entry_px": 4.17,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "POSI3",
+          "cnpj": "81.243.735/0001-48",
+          "shares": 629.4850812036,
+          "entry_px": 3.38,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "PRNR3",
+          "cnpj": "18.593.815/0001-97",
+          "shares": 170.8963513629,
+          "entry_px": 12.45,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "PTBL3",
+          "cnpj": "83.475.913/0001-91",
+          "shares": 1636.6612111293,
+          "entry_px": 1.3,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "ROMI3",
+          "cnpj": "56.720.428/0001-63",
+          "shares": 386.1451133336,
+          "entry_px": 5.51,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "SBFG3",
+          "cnpj": "13.217.485/0001-11",
+          "shares": 549.7828357799,
+          "entry_px": 3.87,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "SCAR3",
+          "cnpj": "29.780.061/0001-09",
+          "shares": 191.8538840819,
+          "entry_px": 11.09,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "SOJA3",
+          "cnpj": "10.807.374/0001-77",
+          "shares": 418.0077749446,
+          "entry_px": 5.09,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "SYNE3",
+          "cnpj": "08.801.621/0001-86",
+          "shares": 788.0220646178,
+          "entry_px": 2.7,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "TASA4",
+          "cnpj": "92.781.335/0001-02",
+          "shares": 465.5710228595,
+          "entry_px": 4.57,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "TECN3",
+          "cnpj": "09.295.063/0001-97",
+          "shares": 258.524857165,
+          "entry_px": 8.23,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "TPIS3",
+          "cnpj": "03.014.553/0001-91",
+          "shares": 177.8979577314,
+          "entry_px": 11.96,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "TRIS3",
+          "cnpj": "08.811.643/0001-27",
+          "shares": 498.2809307888,
+          "entry_px": 4.27,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "VITT3",
+          "cnpj": "45.365.558/0001-09",
+          "shares": 840.9721638214,
+          "entry_px": 2.53,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "VLID3",
+          "cnpj": "33.113.309/0001-47",
+          "shares": 144.150377674,
+          "entry_px": 14.76,
+          "entry_ord": 739943
+        },
+        {
+          "ticker": "VVEO3",
+          "cnpj": "12.420.164/0001-57",
+          "shares": 3046.7715669186,
+          "entry_px": 0.5,
+          "entry_ord": 739943
+        }
+      ],
+      "dividend_gross": 31.1973544643,
+      "dividend_withheld": 4.6796031697,
+      "dividend_net": 26.5177512947,
       "stale_sells": 0,
       "worthless_exits": 0,
       "rebalance_turnover": 0.0,
       "costs": {
-        "fee": 0.0,
-        "half_spread": 0.0,
-        "slippage": 0.0,
-        "n": 0.0,
+        "fee": 49.9750124473,
+        "half_spread": 528.0778016933,
+        "slippage": 26.2208839965,
+        "n": 47.0,
         "n_capped": 0.0,
         "notional": 0.0
       },
-      "last_target_weights": {}
+      "last_target_weights": {
+        "ALLD3": 0.0212765957,
+        "ALPK3": 0.0212765957,
+        "AMER3": 0.0212765957,
+        "AMOB3": 0.0212765957,
+        "ANIM3": 0.0212765957,
+        "ARML3": 0.0212765957,
+        "AZEV3": 0.0212765957,
+        "AZTE3": 0.0212765957,
+        "BIOM3": 0.0212765957,
+        "CAMB3": 0.0212765957,
+        "CASH3": 0.0212765957,
+        "CSED3": 0.0212765957,
+        "CSUD3": 0.0212765957,
+        "CVCB3": 0.0212765957,
+        "DMVF3": 0.0212765957,
+        "DOTZ3": 0.0212765957,
+        "ENJU3": 0.0212765957,
+        "ESPA3": 0.0212765957,
+        "ETER3": 0.0212765957,
+        "EVEN3": 0.0212765957,
+        "GFSA3": 0.0212765957,
+        "HBOR3": 0.0212765957,
+        "HBRE3": 0.0212765957,
+        "JALL3": 0.0212765957,
+        "KEPL3": 0.0212765957,
+        "LAND3": 0.0212765957,
+        "LJQQ3": 0.0212765957,
+        "LPSB3": 0.0212765957,
+        "MELK3": 0.0212765957,
+        "MTRE3": 0.0212765957,
+        "PFRM3": 0.0212765957,
+        "PLPL3": 0.0212765957,
+        "POSI3": 0.0212765957,
+        "PRNR3": 0.0212765957,
+        "PTBL3": 0.0212765957,
+        "ROMI3": 0.0212765957,
+        "SBFG3": 0.0212765957,
+        "SCAR3": 0.0212765957,
+        "SOJA3": 0.0212765957,
+        "SYNE3": 0.0212765957,
+        "TASA4": 0.0212765957,
+        "TECN3": 0.0212765957,
+        "TPIS3": 0.0212765957,
+        "TRIS3": 0.0212765957,
+        "VITT3": 0.0212765957,
+        "VLID3": 0.0212765957,
+        "VVEO3": 0.0212765957
+      }
     },
     "benchmark": {
-      "cdi_index": 1.0,
-      "ibov_base": null,
-      "ibov_index": 1.0
+      "cdi_index": 1.0066225969,
+      "ibov_base": 164796.0,
+      "ibov_index": 1.0046724435
     },
     "curve": [
       {
@@ -634,6 +1351,244 @@
         "cdi_index": 1.0,
         "ibov_index": 1.0,
         "a_bova_weight": null
+      },
+      {
+        "date": "2026-11-23",
+        "phase": "close",
+        "a_equity": 999839.3356530135,
+        "a_equity_after_provision": 999839.3356530135,
+        "b_equity": 99395.7263018628,
+        "combined_multiplier": 0.9992511284,
+        "cdi_index": 1.0,
+        "ibov_index": 1.0,
+        "ibov_close": 164796.0,
+        "a_bova_weight": 0.2998875158,
+        "a_bova_mv": 299839.3345624209,
+        "a_costs_notional": 299839.3345624209,
+        "b_costs_notional": 0.0,
+        "b_rebalance_turnover": 0.0,
+        "dividend_net": 0.0
+      },
+      {
+        "date": "2026-11-24",
+        "phase": "close",
+        "a_equity": 998606.5435062144,
+        "a_equity_after_provision": 998526.5524060897,
+        "b_equity": 99052.2693155348,
+        "combined_multiplier": 0.9977981585,
+        "cdi_index": 1.00050788,
+        "ibov_index": 0.9957159154,
+        "ibov_close": 164090.0,
+        "a_bova_weight": 0.2986672062,
+        "a_bova_mv": 298251.0264150679,
+        "a_costs_notional": 299839.3345624209,
+        "b_costs_notional": 0.0,
+        "b_rebalance_turnover": 0.0,
+        "dividend_net": 26.5177512947
+      },
+      {
+        "date": "2026-11-25",
+        "phase": "close",
+        "a_equity": 1003616.3523119835,
+        "a_equity_after_provision": 1003020.5585231428,
+        "b_equity": 101097.4661662516,
+        "combined_multiplier": 1.0043521832,
+        "cdi_index": 1.0010160179,
+        "ibov_index": 1.0114626569,
+        "ibov_close": 166685.0,
+        "a_bova_weight": 0.3018136741,
+        "a_bova_mv": 302905.1386608167,
+        "a_costs_notional": 299839.3345624209,
+        "b_costs_notional": 0.0,
+        "b_rebalance_turnover": 0.0,
+        "dividend_net": 26.5177512947
+      },
+      {
+        "date": "2026-11-26",
+        "phase": "close",
+        "a_equity": 1023327.4264522025,
+        "a_equity_after_provision": 1019748.2807537009,
+        "b_equity": 107300.7175615189,
+        "combined_multiplier": 1.0282954014,
+        "cdi_index": 1.0015244139,
+        "ibov_index": 1.0728415738,
+        "ibov_close": 176800.0,
+        "a_bova_weight": 0.3149141978,
+        "a_bova_mv": 322260.3356193275,
+        "a_costs_notional": 299839.3345624209,
+        "b_costs_notional": 0.0,
+        "b_rebalance_turnover": 0.0,
+        "dividend_net": 26.5177512947
+      },
+      {
+        "date": "2026-11-27",
+        "phase": "close",
+        "a_equity": 1022796.9868250506,
+        "a_equity_after_provision": 1019270.7027248618,
+        "b_equity": 110323.1342573555,
+        "combined_multiplier": 1.0308404224,
+        "cdi_index": 1.0020330681,
+        "ibov_index": 1.0714641132,
+        "ibov_close": 176573.0,
+        "a_bova_weight": 0.3142107791,
+        "a_bova_mv": 321373.8380487087,
+        "a_costs_notional": 299839.3345624209,
+        "b_costs_notional": 0.0,
+        "b_rebalance_turnover": 0.0,
+        "dividend_net": 26.5177512947
+      },
+      {
+        "date": "2026-11-30",
+        "phase": "close",
+        "a_equity": 1026773.0906803393,
+        "a_equity_after_provision": 1022623.6730937125,
+        "b_equity": 111800.9970615913,
+        "combined_multiplier": 1.0358967787,
+        "cdi_index": 1.0025419807,
+        "ibov_index": 1.0822350057,
+        "ibov_close": 178348.0,
+        "a_bova_weight": 0.3165194979,
+        "a_bova_mv": 324993.7031287355,
+        "a_costs_notional": 299839.3345624209,
+        "b_costs_notional": 0.0,
+        "b_rebalance_turnover": 0.0,
+        "dividend_net": 26.5177512947
+      },
+      {
+        "date": "2026-12-01",
+        "phase": "close",
+        "a_equity": 1019290.3001472931,
+        "a_equity_after_provision": 1016463.4516042089,
+        "b_equity": 111019.2174752531,
+        "combined_multiplier": 1.0283804876,
+        "cdi_index": 1.0030511517,
+        "ibov_index": 1.0596798466,
+        "ibov_close": 174631.0,
+        "a_bova_weight": 0.3114142618,
+        "a_bova_mv": 317421.5363796998,
+        "a_costs_notional": 299839.3345624209,
+        "b_costs_notional": 0.0,
+        "b_rebalance_turnover": 0.0,
+        "dividend_net": 26.5177512947
+      },
+      {
+        "date": "2026-12-02",
+        "phase": "close",
+        "a_equity": 1016507.0863442812,
+        "a_equity_after_provision": 1014070.9849896791,
+        "b_equity": 108033.8201176529,
+        "combined_multiplier": 1.0228901978,
+        "cdi_index": 1.0035605813,
+        "ibov_index": 1.047507221,
+        "ibov_close": 172625.0,
+        "a_bova_weight": 0.3091782258,
+        "a_bova_mv": 314281.8574837581,
+        "a_costs_notional": 299839.3345624209,
+        "b_costs_notional": 0.0,
+        "b_rebalance_turnover": 0.0,
+        "dividend_net": 26.5177512947
+      },
+      {
+        "date": "2026-12-03",
+        "phase": "close",
+        "a_equity": 1013520.897891057,
+        "a_equity_after_provision": 1011505.9763442395,
+        "b_equity": 105646.1965554459,
+        "combined_multiplier": 1.0178150047,
+        "cdi_index": 1.0040702696,
+        "ibov_index": 1.0358443166,
+        "ibov_close": 170703.0,
+        "a_bova_weight": 0.306790934,
+        "a_bova_mv": 310939.0228945497,
+        "a_costs_notional": 299839.3345624209,
+        "b_costs_notional": 0.0,
+        "b_rebalance_turnover": 0.0,
+        "dividend_net": 26.5177512947
+      },
+      {
+        "date": "2026-12-04",
+        "phase": "close",
+        "a_equity": 1012381.7604896851,
+        "a_equity_after_provision": 1010510.947509395,
+        "b_equity": 105636.3918236743,
+        "combined_multiplier": 1.0167799763,
+        "cdi_index": 1.0045802168,
+        "ibov_index": 1.0333078473,
+        "ibov_close": 170285.0,
+        "a_bova_weight": 0.3056584683,
+        "a_bova_mv": 309443.0582441305,
+        "a_costs_notional": 299839.3345624209,
+        "b_costs_notional": 0.0,
+        "b_rebalance_turnover": 0.0,
+        "dividend_net": 26.5177512947
+      },
+      {
+        "date": "2026-12-07",
+        "phase": "close",
+        "a_equity": 1010540.9937646547,
+        "a_equity_after_provision": 1008919.5201554594,
+        "b_equity": 103551.1615932671,
+        "combined_multiplier": 1.013038056,
+        "cdi_index": 1.005090423,
+        "ibov_index": 1.0247032695,
+        "ibov_close": 168867.0,
+        "a_bova_weight": 0.3040403951,
+        "a_bova_mv": 307245.2830169713,
+        "a_costs_notional": 299839.3345624209,
+        "b_costs_notional": 0.0,
+        "b_rebalance_turnover": 0.0,
+        "dividend_net": 26.5177512947
+      },
+      {
+        "date": "2026-12-08",
+        "phase": "close",
+        "a_equity": 1008571.127466999,
+        "a_equity_after_provision": 1007218.3445655607,
+        "b_equity": 101981.4417527855,
+        "combined_multiplier": 1.0096954565,
+        "cdi_index": 1.0056008883,
+        "ibov_index": 1.0177795578,
+        "ibov_close": 167726.0,
+        "a_bova_weight": 0.3023269441,
+        "a_bova_mv": 304918.2268940969,
+        "a_costs_notional": 299839.3345624209,
+        "b_costs_notional": 0.0,
+        "b_rebalance_turnover": 0.0,
+        "dividend_net": 26.5177512947
+      },
+      {
+        "date": "2026-12-09",
+        "phase": "close",
+        "a_equity": 1010369.057237572,
+        "a_equity_after_provision": 1008719.782029174,
+        "b_equity": 103318.5930933271,
+        "combined_multiplier": 1.0126507446,
+        "cdi_index": 1.0061116129,
+        "ibov_index": 1.0201218476,
+        "ibov_close": 168112.0,
+        "a_bova_weight": 0.3032147345,
+        "a_bova_mv": 306358.7854463525,
+        "a_costs_notional": 299839.3345624209,
+        "b_costs_notional": 0.0,
+        "b_rebalance_turnover": 0.0,
+        "dividend_net": 26.5177512947
+      },
+      {
+        "date": "2026-12-10",
+        "phase": "close",
+        "a_equity": 1005296.8123689662,
+        "a_equity_after_provision": 1004381.5574345014,
+        "b_equity": 101121.180110556,
+        "combined_multiplier": 1.0058883112,
+        "cdi_index": 1.0066225969,
+        "ibov_index": 1.0046724435,
+        "ibov_close": 165566.0,
+        "a_bova_weight": 0.2993434219,
+        "a_bova_mv": 300928.9878263123,
+        "a_costs_notional": 299839.3345624209,
+        "b_costs_notional": 0.0,
+        "b_rebalance_turnover": 0.0,
+        "dividend_net": 26.5177512947
       }
     ]
   }
