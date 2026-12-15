@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this file starts tracking from the cleanup below rather than reconstructing prior history from commits.
 
+## [Unreleased] — features espectrais (Fourier) testadas e descartadas (negativo, sem ship)
+
+### Measured
+- Experimento pré-registrado (2026-12-15): bloco espectral causal (janela trailing 128, Hann + rFFT, 6 features) nos 4 braços A baseline / B +espectral / C só espectral / D placebo, no purged walk-forward do tree-study (ridge/unconstrained, 10 nomes B3, 15 folds, custos 5+5+2 bps, DSR com N=15). B: Sharpe líq. OOS 0,933 vs A 0,903 (ganho < 0,15), DSR 0,507, venceu 5/15 folds, e o placebo D (1,064) venceu os dois — critério de adoção falhou em 3 de 5 condições. Bloco descartado, sem repescagem de janela. Relatório em `docs/reports/spectral-features-20261215.md`, reprodução em `python -m app.harness.spectral_study` (só fixtures, determinístico); módulo puro `spectral_features` em `app/models/spectral.py` com teste de causalidade por truncamento. Paper only.
+
 ## [Unreleased] — experiência do cliente: alertas ativos dos monitores e guia inicial
 
 ### Added
