@@ -24,9 +24,14 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.lock
 
-      - name: Install the pricing libraries
-        run: pip install numpy==1.26.4 scipy==1.14.1
+      # The lock pins the same numpy and scipy the marks used before, plus what
+      # the tests below need. One install keeps the marks and the tests on the
+      # same versions as ATOM CI.
+      - name: Install the backend dependencies
+        run: pip install -r backend/requirements.lock
 
       - name: Mark sessions that already have a close
         env:
@@ -37,6 +42,22 @@ jobs:
         env:
           PYTHONPATH: backend
         run: python scripts/run_b3_paper_forward.py --monthly-report
+
+      # This job pushes with GITHUB_TOKEN, and pushes made with that token do
+      # not start ATOM CI. Without this step a mark that breaks a test reaches
+      # main unseen and only fails the next human merge, which then blocks the
+      # production deploy (that is what happened between 11/12 and 22/12).
+      # test_b3_paper_forward.py is the suite that reads the committed ledger,
+      # state and preregistration, the only files this job changes. It needs no
+      # database.
+      - name: Test the new marks before they reach main
+        id: tests
+        working-directory: backend
+        env:
+          ATOM_ENV: test
+          ATOM_SKIP_DB: "1"
+          SECRET_KEY: ci-test-secret-key-not-for-production
+        run: python -m pytest tests/test_b3_paper_forward.py -q --tb=short
 
       - name: Commit the ledger and the report
         run: |
@@ -49,3 +70,30 @@ jobs:
             git commit -m "Record the B3 paper forward mark"
             git push
           fi
+
+      # A failing test keeps main as it was and the run red, so GitHub sends
+      # its failure notice. The day's marks are not lost: they go to a branch
+      # for inspection, and the next run marks every session after the last
+      # one on main, so the daily record catches up once the test is fixed.
+      - name: Keep the untested marks off main
+        if: failure() && steps.tests.outcome == 'failure'
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          git add docs/reports/b3_paper docs/reports/b3-paper-preregistration.json
+          if git diff --cached --quiet; then
+            echo "The B3 paper tests fail on main itself, with no new mark." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          branch="b3-paper/held-$(date -u +%Y-%m-%d)-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Record the B3 paper forward mark (held: tests failed)"
+          git push origin "HEAD:refs/heads/${branch}"
+          {
+            echo "### B3 paper marks held off main"
+            echo ""
+            echo "The B3 paper tests failed, so today's marks were pushed to \`${branch}\` instead of main."
+            echo "Run: ${RUN_URL}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error title=B3 paper marks held::Tests failed; marks are on ${branch}, main is unchanged."
