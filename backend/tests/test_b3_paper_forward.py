@@ -442,9 +442,15 @@ def test_committed_book_is_frozen_and_chain_verifies():
     assert len({row["ticker"] for row in names}) == len(names)
     loaded = load_book(ROOT / "docs" / "reports")
     assert loaded["snapshot"]["eligible_for_live_trading"] is False
-    assert loaded["snapshot"]["pending_inception"] is True
     assert len(loaded["snapshot"]["frozen_b_targets"]) == len(names)
     entries = read_entries(ROOT / "docs" / "reports")
+    # The daily job commits marks to this book, so the committed state moves on
+    # after the opening fill. It is pending only until the first mark exists.
+    marks = [entry for entry in entries if entry["kind"] == "mark"]
+    assert loaded["snapshot"]["pending_inception"] is (not marks)
+    if marks:
+        assert marks[0]["session_date"] == document["entry_session"]
+        assert loaded["snapshot"]["last_session"] == marks[-1]["session_date"]
     assert entries[0]["kind"] == "genesis"
     assert entries[0]["body"]["preregistration_sha256"] == file_sha256(path)
     assert entries[1]["kind"] == "target"
