@@ -1,10 +1,10 @@
 {
-  "ledger_head": "c731bc96c31ece09d16f652bfd729fd1d77a6649b321b3f4195067fd51b8abe0",
+  "ledger_head": "371b6ff9be3cff35ab36f7c30d0b8bb417efff6ac512251e9a4955917a921605",
   "eligible_for_live_trading": false,
   "snapshot": {
     "version": 1,
     "eligible_for_live_trading": false,
-    "last_session": "2026-12-21",
+    "last_session": "2026-12-23",
     "pending_inception": false,
     "pending_a_rebalance": false,
     "annual_reviews_done": [],
@@ -577,7 +577,7 @@
     "a": {
       "idle_cash": 0.0,
       "cdi": {
-        "cota": 1.0102067586,
+        "cota": 1.0112331468,
         "lots": [
           {
             "opened": "2026-11-23",
@@ -605,11 +605,11 @@
         "n_capped": 0.0,
         "notional": 299839.3345624209
       },
-      "bova_fee_embedded": 23.496350301
+      "bova_fee_embedded": 25.1470114253
     },
     "b": {
-      "net_cash": 49.3411282549,
-      "gross_cash": 653.6148263921,
+      "net_cash": 195.7953458496,
+      "gross_cash": 800.0690439868,
       "net_positions": [
         {
           "ticker": "ALLD3",
@@ -1272,9 +1272,9 @@
           "entry_ord": 739943
         }
       ],
-      "dividend_gross": 58.0482769214,
-      "dividend_withheld": 8.7072415383,
-      "dividend_net": 49.3410353832,
+      "dividend_gross": 230.3473564446,
+      "dividend_withheld": 34.5521034668,
+      "dividend_net": 195.7952529779,
       "stale_sells": 0,
       "worthless_exits": 0,
       "rebalance_turnover": 0.0,
@@ -1337,9 +1337,9 @@
       }
     },
     "benchmark": {
-      "cdi_index": 1.0102067586,
+      "cdi_index": 1.0112331468,
       "ibov_base": 164796.0,
-      "ibov_index": 1.0157285371
+      "ibov_index": 1.0132952256
     },
     "curve": [
       {
@@ -1708,6 +1708,40 @@
         "b_costs_notional": 0.0,
         "b_rebalance_turnover": 0.0,
         "dividend_net": 49.3410353832
+      },
+      {
+        "date": "2026-12-22",
+        "phase": "close",
+        "a_equity": 1008570.0908304349,
+        "a_equity_after_provision": 1006948.8215961297,
+        "b_equity": 100815.0532991368,
+        "combined_multiplier": 1.008528135,
+        "cdi_index": 1.0107198224,
+        "ibov_index": 1.0069722566,
+        "ibov_close": 165945.0,
+        "a_bova_weight": 0.2987747723,
+        "a_bova_mv": 301335.2992128459,
+        "a_costs_notional": 299839.3345624209,
+        "b_costs_notional": 0.0,
+        "b_rebalance_turnover": 0.0,
+        "dividend_net": 195.7952529779
+      },
+      {
+        "date": "2026-12-23",
+        "phase": "close",
+        "a_equity": 1011754.9922367581,
+        "a_equity_after_provision": 1009629.0485115063,
+        "b_equity": 102370.2388395998,
+        "combined_multiplier": 1.0129497319,
+        "cdi_index": 1.0112331468,
+        "ibov_index": 1.0132952256,
+        "ibov_close": 166987.0,
+        "a_bova_weight": 0.3006271405,
+        "a_bova_mv": 304161.0102191934,
+        "a_costs_notional": 299839.3345624209,
+        "b_costs_notional": 0.0,
+        "b_rebalance_turnover": 0.0,
+        "dividend_net": 195.7952529779
       }
     ]
   }
