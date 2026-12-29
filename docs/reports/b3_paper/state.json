@@ -1,10 +1,10 @@
 {
-  "ledger_head": "371b6ff9be3cff35ab36f7c30d0b8bb417efff6ac512251e9a4955917a921605",
+  "ledger_head": "18c97223051d1e5078b6d8dd35d57cbc3580dd119dc364ac2a4b6d9476e5c469",
   "eligible_for_live_trading": false,
   "snapshot": {
     "version": 1,
     "eligible_for_live_trading": false,
-    "last_session": "2026-12-23",
+    "last_session": "2026-12-28",
     "pending_inception": false,
     "pending_a_rebalance": false,
     "annual_reviews_done": [],
@@ -577,7 +577,7 @@
     "a": {
       "idle_cash": 0.0,
       "cdi": {
-        "cota": 1.0112331468,
+        "cota": 1.0117467319,
         "lots": [
           {
             "opened": "2026-11-23",
@@ -605,7 +605,7 @@
         "n_capped": 0.0,
         "notional": 299839.3345624209
       },
-      "bova_fee_embedded": 25.1470114253
+      "bova_fee_embedded": 29.3289418541
     },
     "b": {
       "net_cash": 195.7953458496,
@@ -1337,9 +1337,9 @@
       }
     },
     "benchmark": {
-      "cdi_index": 1.0112331468,
+      "cdi_index": 1.0117467319,
       "ibov_base": 164796.0,
-      "ibov_index": 1.0132952256
+      "ibov_index": 1.0133559067
     },
     "curve": [
       {
@@ -1738,6 +1738,23 @@
         "ibov_close": 166987.0,
         "a_bova_weight": 0.3006271405,
         "a_bova_mv": 304161.0102191934,
+        "a_costs_notional": 299839.3345624209,
+        "b_costs_notional": 0.0,
+        "b_rebalance_turnover": 0.0,
+        "dividend_net": 195.7952529779
+      },
+      {
+        "date": "2026-12-28",
+        "phase": "close",
+        "a_equity": 1011911.2093866994,
+        "a_equity_after_provision": 1009734.8801257157,
+        "b_equity": 100597.9716308165,
+        "combined_multiplier": 1.0113180601,
+        "cdi_index": 1.0117467319,
+        "ibov_index": 1.0133559067,
+        "ibov_close": 166997.0,
+        "a_bova_weight": 0.3003799659,
+        "a_bova_mv": 303957.8545259266,
         "a_costs_notional": 299839.3345624209,
         "b_costs_notional": 0.0,
         "b_rebalance_turnover": 0.0,
