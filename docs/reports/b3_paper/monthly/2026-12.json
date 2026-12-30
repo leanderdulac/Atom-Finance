@@ -1,23 +1,23 @@
 {
   "month": "2026-12",
   "eligible_for_live_trading": false,
-  "last_session": "2026-12-28",
+  "last_session": "2026-12-29",
   "returns": {
-    "A": -0.014474358,
-    "B": -0.1002050583,
-    "combined_90_10": -0.0237269959,
-    "cdi_gross": 0.0091814122,
-    "ibovespa_total_return": -0.0636452329
+    "A": -0.0118218256,
+    "B": -0.0960287511,
+    "combined_90_10": -0.0209100074,
+    "cdi_gross": 0.0096939553,
+    "ibovespa_total_return": -0.0567598179
   },
   "since_inception": {
-    "A": 0.0119112094,
-    "B": 0.0059797163,
-    "combined_90_10": 0.0113180601,
-    "cdi_gross": 0.0117467319,
-    "ibovespa_total_return": 0.0133559067,
-    "excess_A_over_cdi": 0.0001644775,
-    "excess_B_over_cdi": -0.0057670156,
-    "excess_combined_over_cdi": -0.0004286718
+    "A": 0.0146347583,
+    "B": 0.0106488694,
+    "combined_90_10": 0.0142361694,
+    "cdi_gross": 0.0122605778,
+    "ibovespa_total_return": 0.0208075439,
+    "excess_A_over_cdi": 0.0023741805,
+    "excess_B_over_cdi": -0.0016117084,
+    "excess_combined_over_cdi": 0.0019755916
   },
   "drawdown": {
     "A": -0.0246191364,
@@ -32,9 +32,9 @@
     "definition": "sqrt(12) * mean(monthly simple return) / sample std, same as the equal-weight study"
   },
   "volatility_and_cagr": {
-    "A_cagr": 0.1276491643,
-    "B_cagr": 0.0623554151,
-    "combined_cagr": 0.1209608065
+    "A_cagr": 0.1542166228,
+    "B_cagr": 0.110228487,
+    "combined_cagr": 0.1497484024
   },
   "turnover_and_costs": {
     "b_one_way_target_turnover_since_open": 0.0,
@@ -52,13 +52,13 @@
     "b_dividend_withheld": 34.5521034668,
     "b_dividend_net": 195.7952529779,
     "bova_admin_fee_charged": 0.0,
-    "bova_admin_fee_embedded_informational": 29.3289418541
+    "bova_admin_fee_embedded_informational": 30.176833785
   },
   "tax": {
     "ir_gross_brl": 266.9079739158,
     "ir_paid_brl": 266.9079739158,
-    "ir_provision_brl": 2176.3292609836,
-    "equity_a_after_provision": 1009734.8801257157,
+    "ir_provision_brl": 2611.8282444325,
+    "equity_a_after_provision": 1012022.9300203669,
     "come_cotas_paid": 266.9079739158,
     "cdi_complementary_paid": 0.0,
     "bova_ir_gross": 0.0,
@@ -74,14 +74,14 @@
     "monthly_mean_full": 0.0274515244,
     "monthly_vol": 0.1302669453,
     "eligible_for_live_trading": false,
-    "realized_monthly_mean": 0.0089024561,
-    "z_oos": -0.242183028,
-    "z_full": -0.2013737549,
+    "realized_monthly_mean": 0.0109906097,
+    "z_oos": -0.2195134619,
+    "z_full": -0.1787041888,
     "mean_interval_95": [
       -0.1493302009,
       0.2117513495
     ],
-    "realized_cumulative": 0.0059797163,
+    "realized_cumulative": 0.0106488694,
     "expected_cumulative_oos": 0.0633952486,
     "cumulative_interval_95": [
       -0.2588962844,
